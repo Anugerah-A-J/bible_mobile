@@ -1,0 +1,6 @@
+BreakBeforeBraces: Allman
+IndentWidth: 4
+IndentAccessModifiers: false
+AccessModifierOffset: -4
+AlignConsecutiveAssignments: Consecutive
+AlignArrayOfStructures: Right
