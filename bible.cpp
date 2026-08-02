@@ -22,6 +22,16 @@ Bible::Bible()
             });
     connect(&home_widget, &HomeWidget::button_height,
             [this](int height) { book_widget.set_button_height(height); });
+
     connect(&book_widget, &BookWidget::go_back,
             [this]() { layout.setCurrentWidget(&home_widget); });
+    connect(&book_widget, &BookWidget::chosen,
+            [this](const QString &book)
+            {
+                numpad_widget.set_book(book);
+                layout.setCurrentWidget(&numpad_widget);
+            });
+
+    connect(&numpad_widget, &NumpadWidget::go_back,
+            [this]() { layout.setCurrentWidget(&book_widget); });
 }
