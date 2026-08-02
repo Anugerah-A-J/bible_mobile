@@ -30,6 +30,9 @@ NumpadWidget::NumpadWidget() : mode{Mode::chapter}
                 layout.addWidget(&num_key.at(i), i / 3 + 3, i % 3);
             }
         }
+
+        connect(&num_key.at(i), &QAbstractButton::clicked, [this, i]()
+                { input.setText(input.text() + num_key.at(i).text()); });
     }
     layout.addWidget(&num_key.at(0), 6, 1);
 
@@ -52,13 +55,34 @@ NumpadWidget::NumpadWidget() : mode{Mode::chapter}
                 switch (mode)
                 {
                 case Mode::chapter:
+                    chapter = 1;
+                    if (!input.text().isEmpty())
+                    {
+                        chapter =
+                            std::clamp(input.text().toInt(), 1, max_chapter);
+                    }
+                    {
+                        auto sql{QString(R"sql(
+                            SELECT MAX("Verse") FROM "bsb" WHERE "Book" = '%1' AND "Chapter" = '%2';
+                        )sql")
+                                     .arg(book)
+                                     .arg(chapter)};
+                        QSqlQuery query{sql};
+                        while (query.next())
+                        {
+                            max_verse = query.value(0).toInt();
+                        }
+                        prompt.setText(QString("%1 %2:(1 to %3)")
+                                           .arg(book)
+                                           .arg(chapter)
+                                           .arg(max_verse));
+                    }
                     input.setText("");
-                    qDebug() << "Back: Numpad to Book";
-                    emit go_back();
+                    mode = Mode::verse;
                     break;
                 case Mode::verse:
-                    prompt.setText(book);
-                    input.setText("");
+                    // prompt.setText(book);
+                    // input.setText("");
                     break;
                 }
             });
@@ -86,7 +110,7 @@ void NumpadWidget::set_book(const QString &book)
         max_chapter = query.value(0).toInt();
     }
 
-    this->prompt.setText(book + " (1 to " + QString::number(max_chapter) + ")");
+    this->prompt.setText(QString("%1 (1 to %2)").arg(book).arg(max_chapter));
 }
 
 void NumpadWidget::keyPressEvent(QKeyEvent *event)
@@ -102,8 +126,9 @@ void NumpadWidget::keyPressEvent(QKeyEvent *event)
             emit go_back();
             break;
         case Mode::verse:
-            prompt.setText(book);
+            prompt.setText(QString("%1 (1 to %2)").arg(book).arg(max_chapter));
             input.setText("");
+            mode = Mode::chapter;
             break;
         }
         break;

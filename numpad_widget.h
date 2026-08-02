@@ -29,9 +29,9 @@ private:
     QToolButton backspace_key;
 
     QString book;
-    QString chapter;
+    int chapter;
     int max_chapter;
-    QString verse;
+    int verse;
     int max_verse;
     enum class Mode
     {
