@@ -74,7 +74,7 @@ void BookWidget::load(const QString &sql)
     int i{0};
     while (query.next())
     {
-        QString book = query.value(0).toString();
+        QString book{query.value(0).toString()};
 
         if (i < widget_layout.count())
         {

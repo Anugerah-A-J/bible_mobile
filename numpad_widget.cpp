@@ -81,8 +81,12 @@ NumpadWidget::NumpadWidget() : mode{Mode::chapter}
                     mode = Mode::verse;
                     break;
                 case Mode::verse:
-                    // prompt.setText(book);
-                    // input.setText("");
+                    verse = 1;
+                    if (!input.text().isEmpty())
+                    {
+                        verse = std::clamp(input.text().toInt(), 1, max_verse);
+                    }
+                    emit go_next(book, chapter, verse);
                     break;
                 }
             });
