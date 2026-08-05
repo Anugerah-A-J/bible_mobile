@@ -16,14 +16,14 @@ BookWidget::BookWidget() : button_height{0}, shown_button_count{0}
     QScroller::grabGesture(viewport(), QScroller::LeftMouseButtonGesture);
 }
 
-void BookWidget::show_ot()
+void BookWidget::load_ot()
 {
     load(R"sql(
         SELECT DISTINCT "Book" FROM "bsb" WHERE "Language" = 'Hebrew';
     )sql");
 }
 
-void BookWidget::show_nt()
+void BookWidget::load_nt()
 {
     load(R"sql(
         SELECT DISTINCT "Book" FROM "bsb" WHERE "Language" = 'Greek';

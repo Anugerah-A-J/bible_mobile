@@ -10,8 +10,8 @@ class BookWidget : public QScrollArea
 public:
     BookWidget();
 
-    void show_ot();
-    void show_nt();
+    void load_ot();
+    void load_nt();
 
     void set_button_height(int height);
 

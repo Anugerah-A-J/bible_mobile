@@ -3,18 +3,15 @@
 #include <QScroller>
 #include <QSqlQuery>
 
-VerseWidget::VerseWidget() : shown_word_count{0}
+VerseWidget::VerseWidget()
 {
-    widget.setLayout(&widget_layout);
-    setWidget(&widget);
-
-    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    // setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    // setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     // setStyleSheet("border: 1px solid red;");
     QScroller::grabGesture(viewport(), QScroller::LeftMouseButtonGesture);
 }
 
-void VerseWidget::show(const QString &book, int chapter, int verse)
+void VerseWidget::load(const QString &book, int chapter, int scroll_to_verse)
 {
     QSqlQuery query{QString(R"sql(
         SELECT "Book", "Chapter", "Verse", "Hdg", "Crossref", "Original", "Translit", "Parsing", "BSB", "footnotes"
@@ -24,17 +21,51 @@ void VerseWidget::show(const QString &book, int chapter, int verse)
                         .arg(book)
                         .arg(chapter)};
 
+    QString html;
     QString prev_hdg;
-    int i{0};
+    int prev_verse{0};
     while (query.next())
     {
-        auto hdg{query.value(3).toString()};
+        auto hdg{query.value(3).toString().trimmed()};
         if (hdg != prev_hdg)
         {
-            insert_or_override(i, hdg);
-            i++;
+            html.append(QString(R"(
+                <h1 style="text-align: center">%1</h1>
+            )")
+                            .arg(hdg));
             prev_hdg = hdg;
+            html.append(QString(R"(
+                <h4 style="text-align: center">%1</h4>
+            )")
+                            .arg(query.value(4).toString().trimmed()));
         }
-        i++;
+        auto verse{query.value(2).toInt()};
+        if (verse != prev_verse)
+        {
+            html.append(QString(R"(
+                <p style="text-align: center">
+                <a href="#%1"></a>
+                %2
+                </p>
+            )")
+                            .arg(verse)
+                            .arg(verse));
+            prev_verse = verse;
+        }
+        html.append(QString(R"(
+             <table border="1">
+                <tr>
+                    <td style="width: 0%">%1<br>%2<br>%3</td>
+                    <td style="width: 0%">%4<br>%5</td>
+                </tr>
+            </table>
+        )")
+                        .arg(query.value(5).toString().trimmed())
+                        .arg(query.value(6).toString().trimmed())
+                        .arg(query.value(7).toString().trimmed())
+                        .arg(query.value(8).toString().trimmed())
+                        .arg(query.value(9).toString().trimmed()));
     }
+    setHtml(html);
+    scrollToAnchor(QString::number(scroll_to_verse));
 }

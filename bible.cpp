@@ -11,13 +11,13 @@ Bible::Bible()
     connect(&home_widget, &HomeWidget::goto_ot,
             [this]()
             {
-                book_widget.show_ot();
+                book_widget.load_ot();
                 layout.setCurrentWidget(&book_widget);
             });
     connect(&home_widget, &HomeWidget::goto_nt,
             [this]()
             {
-                book_widget.show_nt();
+                book_widget.load_nt();
                 layout.setCurrentWidget(&book_widget);
             });
     connect(&home_widget, &HomeWidget::button_height,
@@ -37,7 +37,7 @@ Bible::Bible()
     connect(&numpad_widget, &NumpadWidget::go_next,
             [this](const QString &book, int chapter, int verse)
             {
-                verse_widget.show(book, chapter, verse);
+                verse_widget.load(book, chapter, verse);
                 layout.setCurrentWidget(&verse_widget);
             });
 }

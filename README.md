@@ -1,6 +1,13 @@
 set(CMAKE_EXPORT_COMPILE_COMMANDS 1)
 QSQLITE
 
+```
+.open db/bsb.db
+.read schema.sql
+.import --csv --skip 1 bsb.tsv bsb --colsep "\t"
+```
+
+
 ```dart
 import 'dart:io';
 
