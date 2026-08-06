@@ -30,12 +30,12 @@ void VerseWidget::load(const QString &book, int chapter, int scroll_to_verse)
         if (hdg != prev_hdg)
         {
             html.append(QString(R"(
-                <h1 style="text-align: center">%1</h1>
+                <h1 align="center">%1</h1>
             )")
                             .arg(hdg));
             prev_hdg = hdg;
             html.append(QString(R"(
-                <h4 style="text-align: center">%1</h4>
+                <h2 align="center">%1</h2>
             )")
                             .arg(query.value(4).toString().trimmed()));
         }
@@ -43,20 +43,28 @@ void VerseWidget::load(const QString &book, int chapter, int scroll_to_verse)
         if (verse != prev_verse)
         {
             html.append(QString(R"(
-                <p style="text-align: center">
+                <h2 align="center">
                 <a href="#%1"></a>
                 %2
-                </p>
+                </h2>
             )")
                             .arg(verse)
                             .arg(verse));
             prev_verse = verse;
         }
         html.append(QString(R"(
-             <table border="1">
+             <table>
                 <tr>
-                    <td style="width: 0%">%1<br>%2<br>%3</td>
-                    <td style="width: 0%">%4<br>%5</td>
+                    <td align="left" width="50%">
+                        <h2>
+                            %1<br>%2<br>%3
+                        </h2>
+                    </td>
+                    <td width="50%">
+                        <h2>
+                            %4<br>%5
+                        </h2>
+                    </td>
                 </tr>
             </table>
         )")

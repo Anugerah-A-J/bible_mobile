@@ -1,6 +1,7 @@
 #ifndef HOME_WIDGET_H
 #define HOME_WIDGET_H
 
+#include <QLabel>
 #include <QPushButton>
 #include <QVBoxLayout>
 #include <QWidget>
@@ -20,7 +21,7 @@ private:
     void showEvent(QShowEvent *event) override;
 
     QVBoxLayout layout;
-    QPushButton ot;
+    QLabel ot;
     QPushButton nt;
 };
 

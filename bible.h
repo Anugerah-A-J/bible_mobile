@@ -1,7 +1,8 @@
 #ifndef BIBLE_H
 #define BIBLE_H
 
-#include <QSqlDatabase>
+// #include <QTextBrowser>
+
 #include <QStackedLayout>
 #include <QWidget>
 
@@ -13,7 +14,7 @@
 class Bible : public QWidget
 {
 public:
-    explicit Bible();
+    Bible();
 
 private:
     QStackedLayout layout;

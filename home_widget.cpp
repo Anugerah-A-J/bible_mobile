@@ -1,6 +1,10 @@
 #include "home_widget.h"
 
-HomeWidget::HomeWidget() : ot{"Old Testament"}, nt{"New Testament"}
+#include <QApplication>
+
+HomeWidget::HomeWidget()
+    : ot{"<h1 align=\"center\"><a href=\"ot\">Old Testament</a></h1>"},
+      nt{"New Testament"}
 {
     layout.addStretch(1);
     layout.addWidget(&ot);
@@ -9,7 +13,7 @@ HomeWidget::HomeWidget() : ot{"Old Testament"}, nt{"New Testament"}
     layout.addStretch(1);
     setLayout(&layout);
 
-    connect(&ot, &QPushButton::clicked, [this]() { emit goto_ot(); });
+    connect(&ot, &QLabel::linkActivated, [this]() { emit goto_ot(); });
     connect(&nt, &QPushButton::clicked, [this]() { emit goto_nt(); });
 }
 
