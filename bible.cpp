@@ -20,15 +20,13 @@ Bible::Bible()
                 book_widget.load_nt();
                 layout.setCurrentWidget(&book_widget);
             });
-    connect(&home_widget, &HomeWidget::button_height,
-            [this](int height) { book_widget.set_button_height(height); });
 
     connect(&book_widget, &BookWidget::go_back,
             [this]() { layout.setCurrentWidget(&home_widget); });
-    connect(&book_widget, &BookWidget::chosen,
-            [this](const QString &book)
+    connect(&book_widget, &QTextBrowser::anchorClicked,
+            [this](const QUrl &book)
             {
-                numpad_widget.set_book(book);
+                numpad_widget.set_book(book.toString());
                 layout.setCurrentWidget(&numpad_widget);
             });
 
@@ -40,4 +38,7 @@ Bible::Bible()
                 verse_widget.load(book, chapter, verse);
                 layout.setCurrentWidget(&verse_widget);
             });
+
+    connect(&verse_widget, &VerseWidget::go_back,
+            [this]() { layout.setCurrentWidget(&numpad_widget); });
 }

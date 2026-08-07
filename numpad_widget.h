@@ -3,7 +3,6 @@
 
 #include <QGridLayout>
 #include <QLabel>
-#include <QToolButton>
 #include <QWidget>
 
 class NumpadWidget : public QWidget
@@ -13,6 +12,9 @@ public:
     NumpadWidget();
 
     void set_book(const QString &book);
+
+    static auto constexpr backspace_symbol{"&#x232B;"};
+    static auto constexpr enter_symbol{"&#x21B5;"};
 
 signals:
     void go_back();
@@ -25,9 +27,10 @@ private:
 
     QLabel prompt;
     QLabel input;
-    std::array<QToolButton, 10> num_key;
-    QToolButton enter_key;
-    QToolButton backspace_key;
+    QString input_text;
+    std::array<QLabel, 10> num_key;
+    QLabel enter_key;
+    QLabel backspace_key;
 
     QString book;
     int chapter;

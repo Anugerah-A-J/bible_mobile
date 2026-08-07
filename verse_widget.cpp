@@ -1,13 +1,14 @@
 #include "verse_widget.h"
 
+#include <QKeyEvent>
+#include <QScrollBar>
 #include <QScroller>
 #include <QSqlQuery>
 
 VerseWidget::VerseWidget()
 {
-    // setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    // setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    // setStyleSheet("border: 1px solid red;");
+    verticalScrollBar()->setDisabled(true);
+    horizontalScrollBar()->setDisabled(true);
     QScroller::grabGesture(viewport(), QScroller::LeftMouseButtonGesture);
 }
 
@@ -44,11 +45,10 @@ void VerseWidget::load(const QString &book, int chapter, int scroll_to_verse)
         {
             html.append(QString(R"(
                 <h2 align="center">
-                <a href="#%1"></a>
-                %2
+                <a href="%1"></a>
+                %1
                 </h2>
             )")
-                            .arg(verse)
                             .arg(verse));
             prev_verse = verse;
         }
@@ -76,4 +76,14 @@ void VerseWidget::load(const QString &book, int chapter, int scroll_to_verse)
     }
     setHtml(html);
     scrollToAnchor(QString::number(scroll_to_verse));
+}
+
+void VerseWidget::keyPressEvent(QKeyEvent *event)
+{
+    switch (event->key())
+    {
+    case Qt::Key_Back:
+        emit go_back();
+        break;
+    }
 }

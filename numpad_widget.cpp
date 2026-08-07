@@ -14,7 +14,10 @@ NumpadWidget::NumpadWidget() : mode{Mode::chapter}
 
     for (int i{0}; i < num_key.size(); i++)
     {
-        num_key.at(i).setText(QString::number(i));
+        num_key.at(i).setText(
+            QString(
+                "<h1 align=\"center\"><a href=\"%1\">&nbsp;%1&nbsp;</a></h1>")
+                .arg(i));
 
         if (i != 0)
         {
@@ -31,35 +34,46 @@ NumpadWidget::NumpadWidget() : mode{Mode::chapter}
             }
         }
 
-        connect(&num_key.at(i), &QAbstractButton::clicked, [this, i]()
-                { input.setText(input.text() + num_key.at(i).text()); });
+        connect(&num_key.at(i), &QLabel::linkActivated,
+                [this, i](const QString &link)
+                {
+                    input_text.append(link);
+                    input.setText(QString("<h1>%1</h1>").arg(input_text));
+                });
     }
     layout.addWidget(&num_key.at(0), 6, 1);
 
-    backspace_key.setIcon(
-        QIcon(":/icon/backspace_24dp_EA3323_FILL1_wght400_GRAD0_opsz24.svg"));
-    connect(&backspace_key, &QAbstractButton::clicked,
+    // backspace_key.setIcon(
+    //     QIcon(":/icon/backspace_24dp_EA3323_FILL1_wght400_GRAD0_opsz24.svg"));
+    backspace_key.setText(
+        QString("<h1 align=\"center\"><a href=\"%1\">&nbsp;%1&nbsp;</a></h1>")
+            .arg(backspace_symbol));
+    // connect(&backspace_key, &QAbstractButton::clicked,
+    connect(&backspace_key, &QLabel::linkActivated,
             [this]()
             {
-                auto input_text{input.text()};
                 input_text.chop(1);
-                input.setText(input_text);
+                input.setText(QString("<h1>%1</h1>").arg(input_text));
             });
     layout.addWidget(&backspace_key, 6, 2);
 
-    enter_key.setIcon(
-        QIcon(":/icon/check_24dp_75FB4C_FILL0_wght400_GRAD0_opsz24.svg"));
-    connect(&enter_key, &QAbstractButton::clicked,
+    // enter_key.setIcon(
+    //     QIcon(":/icon/check_24dp_75FB4C_FILL0_wght400_GRAD0_opsz24.svg"));
+    enter_key.setText(
+        QString("<h1 align=\"center\"><a href=\"%1\">&nbsp;%1&nbsp;</a></h1>")
+            .arg(enter_symbol));
+    // connect(&enter_key, &QAbstractButton::clicked,
+    connect(&enter_key, &QLabel::linkActivated,
             [this]()
             {
                 switch (mode)
                 {
                 case Mode::chapter:
                     chapter = 1;
-                    if (!input.text().isEmpty())
+                    if (!input_text.isEmpty())
                     {
                         chapter =
-                            std::clamp(input.text().toInt(), 1, max_chapter);
+                            std::clamp(input_text.toInt(), 1, max_chapter);
                     }
                     {
                         auto sql{QString(R"sql(
@@ -72,20 +86,27 @@ NumpadWidget::NumpadWidget() : mode{Mode::chapter}
                         {
                             max_verse = query.value(0).toInt();
                         }
-                        prompt.setText(QString("%1 %2:(1 to %3)")
+                        prompt.setText(QString("<h1>%1 %2:(1 to %3)</h1>")
                                            .arg(book)
                                            .arg(chapter)
                                            .arg(max_verse));
                     }
-                    input.setText("");
+                    input_text.clear();
+                    input.setText(QString("<h1>%1</h1>").arg(input_text));
                     mode = Mode::verse;
                     break;
                 case Mode::verse:
                     verse = 1;
-                    if (!input.text().isEmpty())
+                    if (!input_text.isEmpty())
                     {
-                        verse = std::clamp(input.text().toInt(), 1, max_verse);
+                        verse = std::clamp(input_text.toInt(), 1, max_verse);
                     }
+                    prompt.setText(QString("<h1>%1 (1 to %2)</h1>")
+                                       .arg(book)
+                                       .arg(max_chapter));
+                    input_text.clear();
+                    input.setText(QString("<h1>%1</h1>").arg(input_text));
+                    mode = Mode::chapter;
                     emit go_next(book, chapter, verse);
                     break;
                 }
@@ -114,7 +135,8 @@ void NumpadWidget::set_book(const QString &book)
         max_chapter = query.value(0).toInt();
     }
 
-    this->prompt.setText(QString("%1 (1 to %2)").arg(book).arg(max_chapter));
+    this->prompt.setText(
+        QString("<h1>%1 (1 to %2)</h1>").arg(book).arg(max_chapter));
 }
 
 void NumpadWidget::keyPressEvent(QKeyEvent *event)
@@ -125,13 +147,15 @@ void NumpadWidget::keyPressEvent(QKeyEvent *event)
         switch (mode)
         {
         case Mode::chapter:
-            input.setText("");
-            qDebug() << "Back: Numpad to Book";
+            input_text.clear();
+            input.setText(QString("<h1>%1</h1>").arg(input_text));
             emit go_back();
             break;
         case Mode::verse:
-            prompt.setText(QString("%1 (1 to %2)").arg(book).arg(max_chapter));
-            input.setText("");
+            prompt.setText(
+                QString("<h1>%1 (1 to %2)</h1>").arg(book).arg(max_chapter));
+            input_text.clear();
+            input.setText(QString("<h1>%1</h1>").arg(input_text));
             mode = Mode::chapter;
             break;
         }

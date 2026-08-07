@@ -2,7 +2,6 @@
 #define HOME_WIDGET_H
 
 #include <QLabel>
-#include <QPushButton>
 #include <QVBoxLayout>
 #include <QWidget>
 
@@ -15,14 +14,13 @@ public:
 signals:
     void goto_ot();
     void goto_nt();
-    void button_height(int);
 
 private:
-    void showEvent(QShowEvent *event) override;
-
     QVBoxLayout layout;
+    QHBoxLayout ot_layout;
     QLabel ot;
-    QPushButton nt;
+    QHBoxLayout nt_layout;
+    QLabel nt;
 };
 
 #endif

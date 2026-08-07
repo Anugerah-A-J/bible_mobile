@@ -14,7 +14,10 @@ public:
     void load(const QString &book, int chapter, int scroll_to_verse);
 
 signals:
+    void go_back();
+
 private:
+    void keyPressEvent(QKeyEvent *event) override;
 };
 
 #endif
