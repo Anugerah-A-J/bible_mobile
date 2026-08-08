@@ -13,6 +13,7 @@ qt_add_executable(bible_mobile
     application.qrc
     main.cpp
     bible.h bible.cpp
+    rich_text_button.h rich_text_button.cpp
     home_widget.h home_widget.cpp
     book_widget.h book_widget.cpp
     numpad_widget.h numpad_widget.cpp

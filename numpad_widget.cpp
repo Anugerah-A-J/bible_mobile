@@ -3,21 +3,24 @@
 #include <QKeyEvent>
 #include <QSqlQuery>
 
-NumpadWidget::NumpadWidget() : mode{Mode::chapter}
+NumpadWidget::NumpadWidget()
+    : input{"<h1></h1>"},
+      done_pixmap{":/icon/check_24dp_75FB4C_FILL0_wght400_GRAD0_opsz24.svg"},
+      backspace_pixmap{
+          ":/icon/backspace_24dp_EA3323_FILL1_wght400_GRAD0_opsz24.svg"},
+      mode{Mode::chapter}
 {
+    layout.addStretch(1);
     // setStyleSheet("border: 1px solid red;");
     prompt.setAlignment(Qt::AlignHCenter);
-    layout.addWidget(&prompt, 1, 1, 1, 3);
+    layout.addWidget(&prompt);
 
     input.setAlignment(Qt::AlignHCenter);
-    layout.addWidget(&input, 2, 1, 1, 3);
+    layout.addWidget(&input);
 
     for (int i{0}; i < num_key.size(); i++)
     {
-        num_key.at(i).setText(
-            QString(
-                "<h1 align=\"center\"><a href=\"%1\">&nbsp;%1&nbsp;</a></h1>")
-                .arg(i));
+        num_key.at(i).setText(QString("<h1>%1</h1>").arg(i));
 
         if (i != 0)
         {
@@ -26,44 +29,34 @@ NumpadWidget::NumpadWidget() : mode{Mode::chapter}
             // i % 3 = 0 -> col = 3
             if (i % 3 == 0)
             {
-                layout.addWidget(&num_key.at(i), i / 3 + 2, 3);
+                grid_layout.addWidget(&num_key.at(i), i / 3 - 1, 3);
             }
             else
             {
-                layout.addWidget(&num_key.at(i), i / 3 + 3, i % 3);
+                grid_layout.addWidget(&num_key.at(i), i / 3, i % 3);
             }
         }
 
-        connect(&num_key.at(i), &QLabel::linkActivated,
-                [this, i](const QString &link)
+        connect(&num_key.at(i), &RichTextButton::clicked,
+                [this, i]()
                 {
-                    input_text.append(link);
+                    input_text.append(QString::number(i));
                     input.setText(QString("<h1>%1</h1>").arg(input_text));
                 });
     }
-    layout.addWidget(&num_key.at(0), 6, 1);
+    grid_layout.addWidget(&num_key.at(0), 3, 1);
 
-    // backspace_key.setIcon(
-    //     QIcon(":/icon/backspace_24dp_EA3323_FILL1_wght400_GRAD0_opsz24.svg"));
-    backspace_key.setText(
-        QString("<h1 align=\"center\"><a href=\"%1\">&nbsp;%1&nbsp;</a></h1>")
-            .arg(backspace_symbol));
-    // connect(&backspace_key, &QAbstractButton::clicked,
-    connect(&backspace_key, &QLabel::linkActivated,
+    backspace_key.setPixmap(backspace_pixmap);
+    connect(&backspace_key, &RichTextButton::clicked,
             [this]()
             {
                 input_text.chop(1);
                 input.setText(QString("<h1>%1</h1>").arg(input_text));
             });
-    layout.addWidget(&backspace_key, 6, 2);
+    grid_layout.addWidget(&backspace_key, 3, 2);
 
-    // enter_key.setIcon(
-    //     QIcon(":/icon/check_24dp_75FB4C_FILL0_wght400_GRAD0_opsz24.svg"));
-    enter_key.setText(
-        QString("<h1 align=\"center\"><a href=\"%1\">&nbsp;%1&nbsp;</a></h1>")
-            .arg(enter_symbol));
-    // connect(&enter_key, &QAbstractButton::clicked,
-    connect(&enter_key, &QLabel::linkActivated,
+    done_key.setPixmap(done_pixmap);
+    connect(&done_key, &RichTextButton::clicked,
             [this]()
             {
                 switch (mode)
@@ -111,12 +104,13 @@ NumpadWidget::NumpadWidget() : mode{Mode::chapter}
                     break;
                 }
             });
-    layout.addWidget(&enter_key, 6, 3);
+    grid_layout.addWidget(&done_key, 3, 3);
 
-    layout.setRowStretch(0, 1);
-    layout.setRowStretch(7, 1);
-    layout.setColumnStretch(0, 1);
-    layout.setColumnStretch(4, 1);
+    grid_layout.addWidget(&spacer_1, 0, 0);
+    grid_layout.addWidget(&spacer_2, 0, 4);
+
+    layout.addLayout(&grid_layout);
+    layout.addStretch(1);
     setLayout(&layout);
 }
 

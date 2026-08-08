@@ -1,9 +1,10 @@
 #ifndef HOME_WIDGET_H
 #define HOME_WIDGET_H
 
-#include <QLabel>
-#include <QVBoxLayout>
+#include <QGridLayout>
 #include <QWidget>
+
+#include "rich_text_button.h"
 
 class HomeWidget : public QWidget
 {
@@ -16,11 +17,10 @@ signals:
     void goto_nt();
 
 private:
-    QVBoxLayout layout;
-    QHBoxLayout ot_layout;
-    QLabel ot;
-    QHBoxLayout nt_layout;
-    QLabel nt;
+    QGridLayout layout;
+    RichTextButton ot;
+    QLabel spacer;
+    RichTextButton nt;
 };
 
 #endif

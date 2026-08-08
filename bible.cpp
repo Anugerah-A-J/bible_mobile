@@ -1,5 +1,8 @@
 #include "bible.h"
 
+#include <QKeyEvent>
+#include <QMessageBox>
+
 Bible::Bible()
 {
     layout.addWidget(&home_widget);
@@ -41,4 +44,23 @@ Bible::Bible()
 
     connect(&verse_widget, &VerseWidget::go_back,
             [this]() { layout.setCurrentWidget(&numpad_widget); });
+}
+
+void Bible::keyPressEvent(QKeyEvent *event)
+{
+    switch (event->key())
+    {
+    case Qt::Key_Back:
+        QMessageBox msg_box{this};
+        msg_box.setText("Exit?");
+        msg_box.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
+        msg_box.setDefaultButton(QMessageBox::Yes);
+        switch (msg_box.exec())
+        {
+        case QMessageBox::Yes:
+            QCoreApplication::quit();
+            break;
+        }
+        break;
+    }
 }

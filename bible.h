@@ -17,6 +17,8 @@ public:
     Bible();
 
 private:
+    void keyPressEvent(QKeyEvent *event) override;
+
     QStackedLayout layout;
 
     HomeWidget home_widget;

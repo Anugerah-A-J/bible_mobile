@@ -2,8 +2,9 @@
 #define NUMPAD_WIDGET_H
 
 #include <QGridLayout>
-#include <QLabel>
 #include <QWidget>
+
+#include "rich_text_button.h"
 
 class NumpadWidget : public QWidget
 {
@@ -13,9 +14,6 @@ public:
 
     void set_book(const QString &book);
 
-    static auto constexpr backspace_symbol{"&#x232B;"};
-    static auto constexpr enter_symbol{"&#x21B5;"};
-
 signals:
     void go_back();
     void go_next(const QString &book, int chapter, int verse);
@@ -23,14 +21,19 @@ signals:
 private:
     void keyPressEvent(QKeyEvent *event) override;
 
-    QGridLayout layout;
+    QVBoxLayout layout;
+    QGridLayout grid_layout;
 
     QLabel prompt;
     QLabel input;
     QString input_text;
-    std::array<QLabel, 10> num_key;
-    QLabel enter_key;
-    QLabel backspace_key;
+    std::array<RichTextButton, 10> num_key;
+    QLabel spacer_1;
+    QLabel spacer_2;
+    RichTextButton done_key;
+    QPixmap done_pixmap;
+    RichTextButton backspace_key;
+    QPixmap backspace_pixmap;
 
     QString book;
     int chapter;
