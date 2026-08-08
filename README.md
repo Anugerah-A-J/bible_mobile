@@ -8,3 +8,9 @@ QSQLITE
 ```
 
 weird bug: pressing back key at book widget triggers exit. This only happens when book widget is shown for the first time since the app is started
+
+[x] handle hdg and subhdg
+[ ] add bar for showing book and chapter at verse widget
+[ ] handle crossref link
+[ ] handle footnotes link
+[ ] handle original word link

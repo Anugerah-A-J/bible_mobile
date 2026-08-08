@@ -43,19 +43,12 @@ void BookWidget::load(const QString &sql)
 
     QString html;
     QString book;
-    QString first_book;
     while (query.next())
     {
         book = query.value(0).toString();
-
-        if (first_book.isNull())
-        {
-            first_book = book;
-        }
 
         html.append(QString("<h1 align=\"center\"><a href=\"%1\">%1</a></h1>")
                         .arg(book));
     }
     setHtml(html);
-    scrollToAnchor(first_book);
 }

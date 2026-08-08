@@ -1,6 +1,7 @@
 #include "verse_widget.h"
 
 #include <QKeyEvent>
+#include <QRegularExpression>
 #include <QScrollBar>
 #include <QScroller>
 #include <QSqlQuery>
@@ -10,6 +11,7 @@ VerseWidget::VerseWidget()
     verticalScrollBar()->setDisabled(true);
     horizontalScrollBar()->setDisabled(true);
     QScroller::grabGesture(viewport(), QScroller::LeftMouseButtonGesture);
+    setTextInteractionFlags(Qt::LinksAccessibleByMouse);
 }
 
 void VerseWidget::load(const QString &book, int chapter, int scroll_to_verse)
@@ -28,26 +30,34 @@ void VerseWidget::load(const QString &book, int chapter, int scroll_to_verse)
     while (query.next())
     {
         auto hdg{query.value(3).toString().trimmed()};
+        hdg.replace(QRegularExpression("<p class=\\|hdg\\|>(.*)"),
+                    "<h1 align=\"center\">\\1</h1>");
+        hdg.replace(QRegularExpression("<p class=\\|subhdg\\|>(.*)"),
+                    "<h2 align=\"center\">\\1</h2>");
         if (hdg != prev_hdg)
         {
-            html.append(QString(R"(
-                <h1 align="center">%1</h1>
-            )")
-                            .arg(hdg));
+            html.append(hdg);
             prev_hdg = hdg;
+            auto crossref{query.value(4).toString().trimmed().split(", ")};
+            for (auto &a : crossref)
+            {
+                a = QString("<a href=\"%1\">%1</a>").arg(a);
+            }
             html.append(QString(R"(
-                <h2 align="center">%1</h2>
+                <p align="center" style="font-size:x-large">
+                    %1
+                </p>
             )")
-                            .arg(query.value(4).toString().trimmed()));
+                            .arg(crossref.join(", ")));
         }
         auto verse{query.value(2).toInt()};
         if (verse != prev_verse)
         {
             html.append(QString(R"(
-                <h2 align="center">
-                <a href="%1"></a>
-                %1
-                </h2>
+                <p align="center" style="font-size:xx-large">
+                    <a name="%1"></a>
+                    %1
+                </p>
             )")
                             .arg(verse));
             prev_verse = verse;
@@ -56,14 +66,22 @@ void VerseWidget::load(const QString &book, int chapter, int scroll_to_verse)
              <table>
                 <tr>
                     <td align="left" width="50%">
-                        <h2>
-                            %1<br>%2<br>%3
-                        </h2>
+                        <span style="font-size:x-large">
+                            %1
+                        </span>
+                        <br>
+                        <span style="font-size:large; color:gray">
+                            %2<br>%3
+                        </span>
                     </td>
                     <td width="50%">
-                        <h2>
-                            %4<br>%5
-                        </h2>
+                        <span style="font-size:x-large">
+                            %4
+                        </span>
+                        <br>
+                        <span style="font-size:large; color:gray">
+                            %5
+                        </span>
                     </td>
                 </tr>
             </table>
@@ -75,7 +93,10 @@ void VerseWidget::load(const QString &book, int chapter, int scroll_to_verse)
                         .arg(query.value(9).toString().trimmed()));
     }
     setHtml(html);
-    scrollToAnchor(QString::number(scroll_to_verse));
+    if (scroll_to_verse != 1)
+    {
+        scrollToAnchor(QString::number(scroll_to_verse));
+    }
 }
 
 void VerseWidget::keyPressEvent(QKeyEvent *event)
