@@ -5,7 +5,7 @@
 #include <QTextBrowser>
 #include <QVBoxLayout>
 
-class VerseWidget : public QTextBrowser
+class VerseWidget : public QWidget
 {
     Q_OBJECT
 public:
@@ -18,6 +18,10 @@ signals:
 
 private:
     void keyPressEvent(QKeyEvent *event) override;
+
+    QVBoxLayout layout;
+    QLabel label;
+    QTextBrowser text_browser;
 };
 
 #endif

@@ -8,14 +8,21 @@
 
 VerseWidget::VerseWidget()
 {
-    verticalScrollBar()->setDisabled(true);
-    horizontalScrollBar()->setDisabled(true);
-    QScroller::grabGesture(viewport(), QScroller::LeftMouseButtonGesture);
-    setTextInteractionFlags(Qt::LinksAccessibleByMouse);
+    text_browser.verticalScrollBar()->setDisabled(true);
+    text_browser.horizontalScrollBar()->setDisabled(true);
+    QScroller::grabGesture(text_browser.viewport(),
+                           QScroller::LeftMouseButtonGesture);
+    text_browser.setTextInteractionFlags(Qt::LinksAccessibleByMouse);
+
+    setLayout(&layout);
+    layout.addWidget(&label);
+    layout.addWidget(&text_browser);
 }
 
 void VerseWidget::load(const QString &book, int chapter, int scroll_to_verse)
 {
+    label.setText(
+        QString("<h1 align=\"center\">%1 %2</h1>").arg(book).arg(chapter));
     QSqlQuery query{QString(R"sql(
         SELECT "Book", "Chapter", "Verse", "Hdg", "Crossref", "Original", "Translit", "Parsing", "BSB", "footnotes"
         FROM "bsb"
@@ -92,10 +99,10 @@ void VerseWidget::load(const QString &book, int chapter, int scroll_to_verse)
                         .arg(query.value(8).toString().trimmed())
                         .arg(query.value(9).toString().trimmed()));
     }
-    setHtml(html);
+    text_browser.setHtml(html);
     if (scroll_to_verse != 1)
     {
-        scrollToAnchor(QString::number(scroll_to_verse));
+        text_browser.scrollToAnchor(QString::number(scroll_to_verse));
     }
 }
 
