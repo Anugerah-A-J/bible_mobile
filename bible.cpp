@@ -36,9 +36,9 @@ Bible::Bible()
     connect(&numpad_widget, &NumpadWidget::go_back,
             [this]() { layout.setCurrentWidget(&book_widget); });
     connect(&numpad_widget, &NumpadWidget::go_next,
-            [this](const QString &book, int chapter, int verse)
+            [this](const QString &book, int chapter, int verse, int max_verse)
             {
-                verse_widget.load(book, chapter, verse);
+                verse_widget.load(book, chapter, verse, max_verse);
                 layout.setCurrentWidget(&verse_widget);
             });
 

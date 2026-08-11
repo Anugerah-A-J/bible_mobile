@@ -15,13 +15,53 @@ VerseWidget::VerseWidget()
     text_browser.setTextInteractionFlags(Qt::LinksAccessibleByMouse);
 
     setLayout(&layout);
-    layout.addWidget(&label);
+    layout.addWidget(&book_and_chapter_label);
+    layout.addWidget(&verse_label);
     layout.addWidget(&text_browser);
+
+    connect(text_browser.verticalScrollBar(), &QAbstractSlider::valueChanged,
+            [this](int value)
+            {
+#ifndef USE_VECTOR
+                if (value < trigger_vscrollbar_value && !verse_lag &&
+                    current_verse != 1)
+                {
+                    verse_label.setText(QString(R"(
+                        <p align="center" style="font-size:xx-large">
+                            %1
+                        </p>
+                    )")
+                                            .arg(current_verse - 1));
+                    verse_lag = true;
+                }
+                else
+                {
+                    auto verse{text_browser.anchorAt(
+                        {text_browser.viewport()->width() / 2, 0})};
+                    qDebug() << verse;
+                    if (!verse.isEmpty() &&
+                        !verse.contains(':')) // not empty and not crossref
+                    {
+                        verse_label.setText(QString(R"(
+                        <p align="center" style="font-size:xx-large">
+                            %1
+                        </p>
+                    )")
+                                                .arg(verse));
+                        verse_label.show();
+                        current_verse            = verse.toInt();
+                        trigger_vscrollbar_value = value;
+                        verse_lag                = false;
+                    }
+                }
+#endif
+            });
 }
 
-void VerseWidget::load(const QString &book, int chapter, int scroll_to_verse)
+void VerseWidget::load(const QString &book, int chapter, int scroll_to_verse,
+                       int max_verse)
 {
-    label.setText(
+    book_and_chapter_label.setText(
         QString("<h1 align=\"center\">%1 %2</h1>").arg(book).arg(chapter));
     QSqlQuery query{QString(R"sql(
         SELECT "Book", "Chapter", "Verse", "Hdg", "Crossref", "Original", "Translit", "Parsing", "BSB", "footnotes"
@@ -60,13 +100,14 @@ void VerseWidget::load(const QString &book, int chapter, int scroll_to_verse)
         auto verse{query.value(2).toInt()};
         if (verse != prev_verse)
         {
+#ifndef USE_VECTOR
             html.append(QString(R"(
                 <p align="center" style="font-size:xx-large">
-                    <a name="%1"></a>
-                    %1
+                    <a href="%1" name="%1" style="text-decoration:none">%1</a>
                 </p>
             )")
                             .arg(verse));
+#endif
             prev_verse = verse;
         }
         html.append(QString(R"(
@@ -104,6 +145,12 @@ void VerseWidget::load(const QString &book, int chapter, int scroll_to_verse)
     {
         text_browser.scrollToAnchor(QString::number(scroll_to_verse));
     }
+    verse_label.hide();
+#ifndef USE_VECTOR
+    current_verse            = scroll_to_verse;
+    trigger_vscrollbar_value = text_browser.verticalScrollBar()->value();
+    verse_lag                = false;
+#endif
 }
 
 void VerseWidget::keyPressEvent(QKeyEvent *event)

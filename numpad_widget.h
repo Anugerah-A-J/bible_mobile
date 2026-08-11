@@ -16,7 +16,7 @@ public:
 
 signals:
     void go_back();
-    void go_next(const QString &book, int chapter, int verse);
+    void go_next(const QString &book, int chapter, int verse, int max_verse);
 
 private:
     void keyPressEvent(QKeyEvent *event) override;

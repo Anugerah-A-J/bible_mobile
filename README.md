@@ -11,8 +11,13 @@ weird bug: pressing back key at book widget triggers exit. This only happens whe
 
 [x] handle hdg and subhdg
 [x] add bar for showing book and chapter at verse widget
-[ ] add bar for showing hdg at verse widget
+[x] add bar for showing hdg at verse widget
+    canceled in order to force reader to seek hdg and read previous verse to get the context
 [ ] add bar for showing verse number at verse widget
 [ ] handle crossref link
 [ ] handle footnotes link
 [ ] handle original word link
+
+Implements current verse bar using anchorat. The problems are:
+1. Trigger skip when scrolling too fast
+2. Flipping when scrolling up at the trigger area
