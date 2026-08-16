@@ -19,20 +19,15 @@ signals:
 
 private:
     void keyPressEvent(QKeyEvent *event) override;
+    void fill_trigger_vscrollbar_value();
+    QRectF rect_for_position(QTextDocument *doc, int position) const;
+    void showEvent(QShowEvent *event) override;
 
     QVBoxLayout layout;
     QLabel book_and_chapter_label;
     QLabel verse_label;
     QTextBrowser text_browser;
-// #define USE_VECTOR
-#ifndef USE_VECTOR
-    int current_verse;
-    int trigger_vscrollbar_value;
-    bool verse_lag; // current verse lag behind verse label
-#endif
-#ifdef USE_VECTOR
     std::vector<int> trigger_vscrollbar_value;
-#endif
 };
 
 #endif

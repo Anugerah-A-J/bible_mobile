@@ -1,10 +1,12 @@
 #include "verse_widget.h"
 
+#include <QAbstractTextDocumentLayout>
 #include <QKeyEvent>
 #include <QRegularExpression>
 #include <QScrollBar>
 #include <QScroller>
 #include <QSqlQuery>
+#include <QTextBlock>
 
 VerseWidget::VerseWidget()
 {
@@ -19,43 +21,41 @@ VerseWidget::VerseWidget()
     layout.addWidget(&verse_label);
     layout.addWidget(&text_browser);
 
-    connect(text_browser.verticalScrollBar(), &QAbstractSlider::valueChanged,
-            [this](int value)
+    connect(
+        text_browser.verticalScrollBar(), &QAbstractSlider::valueChanged,
+        [this](int value)
+        {
+            if (trigger_vscrollbar_value.empty())
             {
-#ifndef USE_VECTOR
-                if (value < trigger_vscrollbar_value && !verse_lag &&
-                    current_verse != 1)
-                {
-                    verse_label.setText(QString(R"(
+                return;
+            }
+            // qDebug() << QString("Vertical scroll bar value: %1").arg(value);
+            auto upper{std::upper_bound(trigger_vscrollbar_value.begin(),
+                                        trigger_vscrollbar_value.end(), value)};
+            if (upper != trigger_vscrollbar_value.end())
+            {
+                verse_label.show();
+                verse_label.setText(
+                    QString(R"(
                         <p align="center" style="font-size:xx-large">
                             %1
                         </p>
                     )")
-                                            .arg(current_verse - 1));
-                    verse_lag = true;
-                }
-                else
-                {
-                    auto verse{text_browser.anchorAt(
-                        {text_browser.viewport()->width() / 2, 0})};
-                    qDebug() << verse;
-                    if (!verse.isEmpty() &&
-                        !verse.contains(':')) // not empty and not crossref
-                    {
-                        verse_label.setText(QString(R"(
+                        .arg(std::max(
+                            1l, std::distance(trigger_vscrollbar_value.begin(),
+                                              upper))));
+            }
+            else
+            {
+                verse_label.show();
+                verse_label.setText(QString(R"(
                         <p align="center" style="font-size:xx-large">
                             %1
                         </p>
                     )")
-                                                .arg(verse));
-                        verse_label.show();
-                        current_verse            = verse.toInt();
-                        trigger_vscrollbar_value = value;
-                        verse_lag                = false;
-                    }
-                }
-#endif
-            });
+                                        .arg(trigger_vscrollbar_value.size()));
+            }
+        });
 }
 
 void VerseWidget::load(const QString &book, int chapter, int scroll_to_verse,
@@ -100,14 +100,13 @@ void VerseWidget::load(const QString &book, int chapter, int scroll_to_verse,
         auto verse{query.value(2).toInt()};
         if (verse != prev_verse)
         {
-#ifndef USE_VECTOR
             html.append(QString(R"(
                 <p align="center" style="font-size:xx-large">
-                    <a href="%1" name="%1" style="text-decoration:none">%1</a>
+                    <a name="%1"></a>
+                    %1
                 </p>
             )")
                             .arg(verse));
-#endif
             prev_verse = verse;
         }
         html.append(QString(R"(
@@ -141,16 +140,14 @@ void VerseWidget::load(const QString &book, int chapter, int scroll_to_verse,
                         .arg(query.value(9).toString().trimmed()));
     }
     text_browser.setHtml(html);
+    trigger_vscrollbar_value.clear();
+    trigger_vscrollbar_value.reserve(max_verse);
     if (scroll_to_verse != 1)
     {
-        text_browser.scrollToAnchor(QString::number(scroll_to_verse));
+        auto scroll_to_verse_str{QString::number(scroll_to_verse)};
+        text_browser.scrollToAnchor(scroll_to_verse_str);
     }
     verse_label.hide();
-#ifndef USE_VECTOR
-    current_verse            = scroll_to_verse;
-    trigger_vscrollbar_value = text_browser.verticalScrollBar()->value();
-    verse_lag                = false;
-#endif
 }
 
 void VerseWidget::keyPressEvent(QKeyEvent *event)
@@ -161,4 +158,106 @@ void VerseWidget::keyPressEvent(QKeyEvent *event)
         emit go_back();
         break;
     }
+}
+
+void VerseWidget::fill_trigger_vscrollbar_value()
+{
+    auto doc{text_browser.document()};
+    for (auto block{doc->begin()}; block.isValid(); block = block.next())
+    {
+        auto format{block.charFormat()};
+        if (format.isAnchor() && !format.anchorNames().isEmpty())
+        {
+            assert(trigger_vscrollbar_value.size() !=
+                   format.anchorNames()[0].toInt() - 1);
+            qDebug()
+                << QString("Verse %1 vscrollbar value: %2")
+                       .arg(trigger_vscrollbar_value.size() + 1)
+                       .arg(trigger_vscrollbar_value.emplace_back(
+                           rect_for_position(doc, block.position()).top()));
+            continue;
+        }
+        for (auto it{block.begin()}; !it.atEnd(); ++it)
+        {
+            auto fragment{it.fragment()};
+            format = fragment.charFormat();
+            if (format.isAnchor() && !format.anchorNames().isEmpty())
+            {
+                qDebug() << QString("trigger_vscrollbar_value.size(): %1")
+                                .arg(trigger_vscrollbar_value.size());
+                qDebug() << QString("format.anchorNames()[0]: %1")
+                                .arg(format.anchorNames()[0]);
+                // assert(trigger_vscrollbar_value.size() !=
+                //        format.anchorNames()[0].toInt() - 1);
+                qDebug() << QString("Verse %1 vscrollbar value: %2")
+                                .arg(trigger_vscrollbar_value.size() + 1)
+                                .arg(trigger_vscrollbar_value.emplace_back(
+                                    rect_for_position(doc, fragment.position())
+                                        .top()));
+            }
+        }
+    }
+}
+
+QRectF VerseWidget::rect_for_position(QTextDocument *doc, int position) const
+{
+    auto block{doc->findBlock(position)};
+    if (!block.isValid())
+    {
+        qDebug() << "!block.isValid()";
+        return {};
+    }
+    qDebug() << "block.isValid()";
+
+    auto doc_layout{doc->documentLayout()};
+    auto layout{block.layout()};
+    auto layout_pos{doc_layout->blockBoundingRect(block).topLeft()}; //(0,)
+    auto relative_pos{position - block.position()};
+    // if (preedit_cursor != 0)
+    {
+        auto preedit_pos{layout->preeditAreaPosition()};
+        if (relative_pos == preedit_pos)
+        {
+            qDebug() << "relative_pos == preedit_pos";
+            // relative_pos += preedit_cursor;
+        }
+        else if (relative_pos > preedit_pos)
+        {
+            qDebug() << "relative_pos > preedit_pos";
+            relative_pos += layout->preeditAreaText().size();
+        }
+    }
+    auto line{layout->lineForTextPosition(relative_pos)};
+
+    int cursor_width;
+    {
+        auto ok{false};
+        cursor_width = doc_layout->property("cursorWidth").toInt(&ok);
+        if (!ok)
+        {
+            cursor_width = 1;
+        }
+    }
+
+    QRectF r;
+
+    if (line.isValid())
+    {
+        qreal x{line.cursorToX(relative_pos)};
+        qreal w{0};
+        r = QRectF(layout_pos.x() + x, layout_pos.y() + line.y(),
+                   cursor_width + w, line.height());
+    }
+    else
+    {
+        r = QRectF(layout_pos.x(), layout_pos.y(), cursor_width,
+                   10); // #### correct height
+    }
+
+    return r;
+}
+
+void VerseWidget::showEvent(QShowEvent *event)
+{
+    fill_trigger_vscrollbar_value();
 }
