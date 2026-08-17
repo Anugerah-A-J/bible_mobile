@@ -15,6 +15,7 @@ VerseWidget::VerseWidget()
     QScroller::grabGesture(text_browser.viewport(),
                            QScroller::LeftMouseButtonGesture);
     text_browser.setTextInteractionFlags(Qt::LinksAccessibleByMouse);
+    text_browser.setOpenLinks(false);
 
     setLayout(&layout);
     layout.addWidget(&book_and_chapter_label);
@@ -56,6 +57,29 @@ VerseWidget::VerseWidget()
                                         .arg(trigger_vscrollbar_value.size()));
             }
         });
+
+    connect(&text_browser, &QTextBrowser::anchorClicked,
+            [this](const QUrl &href)
+            {
+                auto href_str{href.toString()};
+                qDebug() << QString("href: %1").arg(href_str);
+                auto href_str_lst{href_str.split("/")};
+                auto book{href_str_lst[0]};
+                auto chapter{href_str_lst[1].toInt()};
+                auto verse{href_str_lst[2].toInt()};
+                int max_verse;
+                QSqlQuery query{QString(R"sql(
+                    SELECT MAX("Verse") FROM "bsb" WHERE "Book" = '%1' AND "Chapter" = '%2';
+                )sql")
+                                    .arg(book)
+                                    .arg(chapter)};
+                while (query.next())
+                {
+                    max_verse = query.value(0).toInt();
+                }
+                load(book, chapter, verse, max_verse);
+                fill_trigger_vscrollbar_value();
+            });
 }
 
 void VerseWidget::load(const QString &book, int chapter, int scroll_to_verse,
@@ -88,7 +112,11 @@ void VerseWidget::load(const QString &book, int chapter, int scroll_to_verse,
             auto crossref{query.value(4).toString().trimmed().split(", ")};
             for (auto &a : crossref)
             {
-                a = QString("<a href=\"%1\">%1</a>").arg(a);
+                a = QString("<a href=\"%2\">%1</a>")
+                        .arg(a)
+                        .arg(a.replace(QRegularExpression(" +(\\d+):"),
+                                       "/\\1/"));
+                qDebug() << QString("a: %1").arg(a);
             }
             html.append(QString(R"(
                 <p align="center" style="font-size:x-large">
@@ -155,7 +183,14 @@ void VerseWidget::keyPressEvent(QKeyEvent *event)
     switch (event->key())
     {
     case Qt::Key_Back:
-        emit go_back();
+        if (text_browser.isBackwardAvailable())
+        {
+            text_browser.backward();
+        }
+        else
+        {
+            emit go_back();
+        }
         break;
     }
 }
@@ -170,11 +205,11 @@ void VerseWidget::fill_trigger_vscrollbar_value()
         {
             assert(trigger_vscrollbar_value.size() !=
                    format.anchorNames()[0].toInt() - 1);
-            qDebug()
-                << QString("Verse %1 vscrollbar value: %2")
-                       .arg(trigger_vscrollbar_value.size() + 1)
-                       .arg(trigger_vscrollbar_value.emplace_back(
-                           rect_for_position(doc, block.position()).top()));
+            auto emplaced{trigger_vscrollbar_value.emplace_back(
+                rect_for_position(doc, block.position()).top())};
+            qDebug() << QString("Verse %1 vscrollbar value: %2")
+                            .arg(trigger_vscrollbar_value.size())
+                            .arg(emplaced);
             continue;
         }
         for (auto it{block.begin()}; !it.atEnd(); ++it)
@@ -183,17 +218,17 @@ void VerseWidget::fill_trigger_vscrollbar_value()
             format = fragment.charFormat();
             if (format.isAnchor() && !format.anchorNames().isEmpty())
             {
-                qDebug() << QString("trigger_vscrollbar_value.size(): %1")
-                                .arg(trigger_vscrollbar_value.size());
-                qDebug() << QString("format.anchorNames()[0]: %1")
-                                .arg(format.anchorNames()[0]);
+                // qDebug() << QString("trigger_vscrollbar_value.size(): %1")
+                //                 .arg(trigger_vscrollbar_value.size());
+                // qDebug() << QString("format.anchorNames()[0]: %1")
+                //                 .arg(format.anchorNames()[0]);
                 // assert(trigger_vscrollbar_value.size() !=
                 //        format.anchorNames()[0].toInt() - 1);
+                auto emplaced{trigger_vscrollbar_value.emplace_back(
+                    rect_for_position(doc, fragment.position()).top())};
                 qDebug() << QString("Verse %1 vscrollbar value: %2")
-                                .arg(trigger_vscrollbar_value.size() + 1)
-                                .arg(trigger_vscrollbar_value.emplace_back(
-                                    rect_for_position(doc, fragment.position())
-                                        .top()));
+                                .arg(trigger_vscrollbar_value.size())
+                                .arg(emplaced);
             }
         }
     }

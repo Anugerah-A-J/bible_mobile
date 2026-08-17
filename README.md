@@ -13,8 +13,10 @@ weird bug: pressing back key at book widget triggers exit. This only happens whe
 [x] add bar for showing book and chapter at verse widget
 [x] add bar for showing hdg at verse widget
     canceled in order to force reader to seek hdg and read previous verse to get the context
-[x] add bar for showing verse number at verse widget
-[ ] handle crossref link
+[x] add bar for showing current verse number
+[x] handle crossref link
+[ ] handle back from crossref link
+    can't use qtextbrowser default navigation
 [ ] handle footnotes link
 [ ] handle original word link
 
