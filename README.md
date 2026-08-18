@@ -15,8 +15,7 @@ weird bug: pressing back key at book widget triggers exit. This only happens whe
     canceled in order to force reader to seek hdg and read previous verse to get the context
 [x] add bar for showing current verse number
 [x] handle crossref link
-[ ] handle back from crossref link
-    can't use qtextbrowser default navigation
+[x] handle back from crossref link
 [ ] handle footnotes link
 [ ] handle original word link
 

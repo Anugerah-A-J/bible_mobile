@@ -28,6 +28,10 @@ private:
     QLabel verse_label;
     QTextBrowser text_browser;
     std::vector<int> trigger_vscrollbar_value;
+    static constexpr auto max_history_count{3};
+    std::vector<QString> book_and_chapter_label_texts;
+    std::vector<QString> htmls;
+    std::vector<int> vscrollbar_values;
 };
 
 #endif

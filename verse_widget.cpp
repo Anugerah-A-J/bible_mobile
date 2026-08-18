@@ -2,6 +2,7 @@
 
 #include <QAbstractTextDocumentLayout>
 #include <QKeyEvent>
+#include <QMessageBox>
 #include <QRegularExpression>
 #include <QScrollBar>
 #include <QScroller>
@@ -10,6 +11,10 @@
 
 VerseWidget::VerseWidget()
 {
+    book_and_chapter_label_texts.reserve(max_history_count);
+    htmls.reserve(max_history_count);
+    vscrollbar_values.reserve(max_history_count);
+
     text_browser.verticalScrollBar()->setDisabled(true);
     text_browser.horizontalScrollBar()->setDisabled(true);
     QScroller::grabGesture(text_browser.viewport(),
@@ -61,6 +66,17 @@ VerseWidget::VerseWidget()
     connect(&text_browser, &QTextBrowser::anchorClicked,
             [this](const QUrl &href)
             {
+                if (htmls.size() == max_history_count)
+                {
+                    QMessageBox msg_box{this};
+                    msg_box.setText("Your history is full, back up!");
+                    msg_box.exec();
+                    return;
+                }
+                vscrollbar_values.emplace_back(
+                    text_browser.verticalScrollBar()->value());
+                book_and_chapter_label_texts.emplace_back(
+                    book_and_chapter_label.text());
                 auto href_str{href.toString()};
                 qDebug() << QString("href: %1").arg(href_str);
                 auto href_str_lst{href_str.split("/")};
@@ -168,6 +184,7 @@ void VerseWidget::load(const QString &book, int chapter, int scroll_to_verse,
                         .arg(query.value(9).toString().trimmed()));
     }
     text_browser.setHtml(html);
+    htmls.emplace_back(html);
     trigger_vscrollbar_value.clear();
     trigger_vscrollbar_value.reserve(max_verse);
     if (scroll_to_verse != 1)
@@ -183,9 +200,18 @@ void VerseWidget::keyPressEvent(QKeyEvent *event)
     switch (event->key())
     {
     case Qt::Key_Back:
-        if (text_browser.isBackwardAvailable())
+        htmls.pop_back();
+        if (!vscrollbar_values.empty())
         {
-            text_browser.backward();
+            text_browser.setHtml(htmls.back());
+            text_browser.verticalScrollBar()->setValue(
+                vscrollbar_values.back());
+            book_and_chapter_label.setText(book_and_chapter_label_texts.back());
+
+            fill_trigger_vscrollbar_value();
+
+            vscrollbar_values.pop_back();
+            book_and_chapter_label_texts.pop_back();
         }
         else
         {
