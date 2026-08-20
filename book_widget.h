@@ -12,13 +12,17 @@ public:
     void load_ot();
     void load_nt();
 
+    static const std::vector<QString> &get_books();
+
 signals:
     void go_back();
 
 private:
     void keyPressEvent(QKeyEvent *event) override;
 
-    void load(const QString &sql);
+    inline static std::vector<QString> books{};
+    inline static QString ot_books_html{};
+    inline static QString nt_books_html{};
 };
 
 #endif

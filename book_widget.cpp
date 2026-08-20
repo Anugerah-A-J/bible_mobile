@@ -11,21 +11,45 @@ BookWidget::BookWidget()
     horizontalScrollBar()->setDisabled(true);
     QScroller::grabGesture(viewport(), QScroller::LeftMouseButtonGesture);
     setOpenLinks(false);
+
+    if (ot_books_html.isEmpty())
+    {
+        QSqlQuery query{R"sql(
+            SELECT DISTINCT "Book" FROM "bsb" WHERE "Language" = 'Hebrew';
+        )sql"};
+        QString ot_book;
+        while (query.next())
+        {
+            ot_book = query.value(0).toString();
+            books.emplace_back(ot_book);
+            ot_books_html.append(
+                QString("<h1 align=\"center\"><a href=\"%1\">%1</a></h1>")
+                    .arg(ot_book));
+        }
+    }
+
+    if (nt_books_html.isEmpty())
+    {
+        QSqlQuery query{R"sql(
+            SELECT DISTINCT "Book" FROM "bsb" WHERE "Language" = 'Greek';
+        )sql"};
+        QString nt_book;
+        while (query.next())
+        {
+            nt_book = query.value(0).toString();
+            books.emplace_back(nt_book);
+            nt_books_html.append(
+                QString("<h1 align=\"center\"><a href=\"%1\">%1</a></h1>")
+                    .arg(nt_book));
+        }
+    }
 }
 
-void BookWidget::load_ot()
-{
-    load(R"sql(
-        SELECT DISTINCT "Book" FROM "bsb" WHERE "Language" = 'Hebrew';
-    )sql");
-}
+void BookWidget::load_ot() { setHtml(ot_books_html); }
 
-void BookWidget::load_nt()
-{
-    load(R"sql(
-        SELECT DISTINCT "Book" FROM "bsb" WHERE "Language" = 'Greek';
-    )sql");
-}
+void BookWidget::load_nt() { setHtml(nt_books_html); }
+
+const std::vector<QString> &BookWidget::get_books() { return books; }
 
 void BookWidget::keyPressEvent(QKeyEvent *event)
 {
@@ -35,20 +59,4 @@ void BookWidget::keyPressEvent(QKeyEvent *event)
         emit go_back();
         break;
     }
-}
-
-void BookWidget::load(const QString &sql)
-{
-    QSqlQuery query{sql};
-
-    QString html;
-    QString book;
-    while (query.next())
-    {
-        book = query.value(0).toString();
-
-        html.append(QString("<h1 align=\"center\"><a href=\"%1\">%1</a></h1>")
-                        .arg(book));
-    }
-    setHtml(html);
 }

@@ -22,6 +22,7 @@ private:
     void fill_trigger_vscrollbar_value();
     QRectF rect_for_position(QTextDocument *doc, int position) const;
     void showEvent(QShowEvent *event) override;
+    QString to_footnote(const QString &raw_footnote) const;
 
     QVBoxLayout layout;
     QLabel book_and_chapter_label;

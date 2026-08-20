@@ -1,4 +1,5 @@
 #include "verse_widget.h"
+#include "book_widget.h"
 
 #include <QAbstractTextDocumentLayout>
 #include <QKeyEvent>
@@ -181,7 +182,7 @@ void VerseWidget::load(const QString &book, int chapter, int scroll_to_verse,
                         .arg(query.value(6).toString().trimmed())
                         .arg(query.value(7).toString().trimmed())
                         .arg(query.value(8).toString().trimmed())
-                        .arg(query.value(9).toString().trimmed()));
+                        .arg(to_footnote(query.value(9).toString().trimmed())));
     }
     text_browser.setHtml(html);
     htmls.emplace_back(html);
@@ -233,9 +234,9 @@ void VerseWidget::fill_trigger_vscrollbar_value()
                    format.anchorNames()[0].toInt() - 1);
             auto emplaced{trigger_vscrollbar_value.emplace_back(
                 rect_for_position(doc, block.position()).top())};
-            qDebug() << QString("Verse %1 vscrollbar value: %2")
-                            .arg(trigger_vscrollbar_value.size())
-                            .arg(emplaced);
+            // qDebug() << QString("Verse %1 vscrollbar value: %2")
+            //                 .arg(trigger_vscrollbar_value.size())
+            //                 .arg(emplaced);
             continue;
         }
         for (auto it{block.begin()}; !it.atEnd(); ++it)
@@ -244,17 +245,11 @@ void VerseWidget::fill_trigger_vscrollbar_value()
             format = fragment.charFormat();
             if (format.isAnchor() && !format.anchorNames().isEmpty())
             {
-                // qDebug() << QString("trigger_vscrollbar_value.size(): %1")
-                //                 .arg(trigger_vscrollbar_value.size());
-                // qDebug() << QString("format.anchorNames()[0]: %1")
-                //                 .arg(format.anchorNames()[0]);
-                // assert(trigger_vscrollbar_value.size() !=
-                //        format.anchorNames()[0].toInt() - 1);
                 auto emplaced{trigger_vscrollbar_value.emplace_back(
                     rect_for_position(doc, fragment.position()).top())};
-                qDebug() << QString("Verse %1 vscrollbar value: %2")
-                                .arg(trigger_vscrollbar_value.size())
-                                .arg(emplaced);
+                // qDebug() << QString("Verse %1 vscrollbar value: %2")
+                //                 .arg(trigger_vscrollbar_value.size())
+                //                 .arg(emplaced);
             }
         }
     }
@@ -265,10 +260,10 @@ QRectF VerseWidget::rect_for_position(QTextDocument *doc, int position) const
     auto block{doc->findBlock(position)};
     if (!block.isValid())
     {
-        qDebug() << "!block.isValid()";
+        // qDebug() << "!block.isValid()";
         return {};
     }
-    qDebug() << "block.isValid()";
+    // qDebug() << "block.isValid()";
 
     auto doc_layout{doc->documentLayout()};
     auto layout{block.layout()};
@@ -279,12 +274,12 @@ QRectF VerseWidget::rect_for_position(QTextDocument *doc, int position) const
         auto preedit_pos{layout->preeditAreaPosition()};
         if (relative_pos == preedit_pos)
         {
-            qDebug() << "relative_pos == preedit_pos";
+            // qDebug() << "relative_pos == preedit_pos";
             // relative_pos += preedit_cursor;
         }
         else if (relative_pos > preedit_pos)
         {
-            qDebug() << "relative_pos > preedit_pos";
+            // qDebug() << "relative_pos > preedit_pos";
             relative_pos += layout->preeditAreaText().size();
         }
     }
@@ -321,4 +316,22 @@ QRectF VerseWidget::rect_for_position(QTextDocument *doc, int position) const
 void VerseWidget::showEvent(QShowEvent *event)
 {
     fill_trigger_vscrollbar_value();
+}
+
+QString VerseWidget::to_footnote(const QString &raw_footnote) const
+{
+    if (raw_footnote.isEmpty())
+    {
+        return {};
+    }
+    QString footnote = raw_footnote;
+    for (auto &book : BookWidget::get_books())
+    {
+        qDebug() << QString("book: %1").arg(book);
+        footnote.replace(QRegularExpression(
+                             QString("(%1) +(\\d+):(\\d+)(–?\\d*)").arg(book)),
+                         "<a href=\"\\1/\\2/\\3\">\\1 \\2:\\3\\4</a>");
+    }
+    qDebug() << QString("footnote: %1").arg(footnote);
+    return footnote;
 }
