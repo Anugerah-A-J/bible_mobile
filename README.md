@@ -17,8 +17,9 @@ weird bug: pressing back key at book widget triggers exit. This only happens whe
 [x] handle crossref link
 [x] handle back from crossref link
 [x] handle footnotes link
+[x] handle original word link
 [ ] format footnotes link
-[ ] handle original word link
+[ ] format original word link
 
 Implements current verse bar using anchorat. The problems are:
 1. Trigger skip when scrolling too fast

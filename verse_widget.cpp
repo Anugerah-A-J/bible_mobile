@@ -2,6 +2,7 @@
 #include "book_widget.h"
 
 #include <QAbstractTextDocumentLayout>
+#include <QDesktopServices>
 #include <QKeyEvent>
 #include <QMessageBox>
 #include <QRegularExpression>
@@ -67,35 +68,43 @@ VerseWidget::VerseWidget()
     connect(&text_browser, &QTextBrowser::anchorClicked,
             [this](const QUrl &href)
             {
-                if (htmls.size() == max_history_count)
-                {
-                    QMessageBox msg_box{this};
-                    msg_box.setText("Your history is full, back up!");
-                    msg_box.exec();
-                    return;
-                }
-                vscrollbar_values.emplace_back(
-                    text_browser.verticalScrollBar()->value());
-                book_and_chapter_label_texts.emplace_back(
-                    book_and_chapter_label.text());
                 auto href_str{href.toString()};
-                qDebug() << QString("href: %1").arg(href_str);
-                auto href_str_lst{href_str.split("/")};
-                auto book{href_str_lst[0]};
-                auto chapter{href_str_lst[1].toInt()};
-                auto verse{href_str_lst[2].toInt()};
-                int max_verse;
-                QSqlQuery query{QString(R"sql(
-                    SELECT MAX("Verse") FROM "bsb" WHERE "Book" = '%1' AND "Chapter" = '%2';
-                )sql")
-                                    .arg(book)
-                                    .arg(chapter)};
-                while (query.next())
+                if (href_str.contains("google"))
                 {
-                    max_verse = query.value(0).toInt();
+                    qDebug() << QString("href: %1").arg(href_str);
+                    QDesktopServices::openUrl(href);
                 }
-                load(book, chapter, verse, max_verse);
-                fill_trigger_vscrollbar_value();
+                else
+                {
+                    if (htmls.size() == max_history_count)
+                    {
+                        QMessageBox msg_box{this};
+                        msg_box.setText("Your history is full, back up!");
+                        msg_box.exec();
+                        return;
+                    }
+                    vscrollbar_values.emplace_back(
+                        text_browser.verticalScrollBar()->value());
+                    book_and_chapter_label_texts.emplace_back(
+                        book_and_chapter_label.text());
+                    qDebug() << QString("href: %1").arg(href_str);
+                    auto href_str_lst{href_str.split("/")};
+                    auto book{href_str_lst[0]};
+                    auto chapter{href_str_lst[1].toInt()};
+                    auto verse{href_str_lst[2].toInt()};
+                    int max_verse;
+                    QSqlQuery query{QString(R"sql(
+                        SELECT MAX("Verse") FROM "bsb" WHERE "Book" = '%1' AND "Chapter" = '%2';
+                    )sql")
+                                        .arg(book)
+                                        .arg(chapter)};
+                    while (query.next())
+                    {
+                        max_verse = query.value(0).toInt();
+                    }
+                    load(book, chapter, verse, max_verse);
+                    fill_trigger_vscrollbar_value();
+                }
             });
 }
 
@@ -158,9 +167,9 @@ void VerseWidget::load(const QString &book, int chapter, int scroll_to_verse,
              <table>
                 <tr>
                     <td align="left" width="50%">
-                        <span style="font-size:x-large">
+                        <a href="https://www.google.com/search?q=%1+mean" style="font-size:x-large">
                             %1
-                        </span>
+                        </a>
                         <br>
                         <span style="font-size:large; color:gray">
                             %2<br>%3
