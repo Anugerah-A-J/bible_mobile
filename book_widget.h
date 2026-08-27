@@ -1,6 +1,7 @@
 #ifndef BOOK_WIDGET_H
 #define BOOK_WIDGET_H
 
+#include <QSqlQuery>
 #include <QTextBrowser>
 
 class BookWidget : public QTextBrowser
@@ -9,8 +10,8 @@ class BookWidget : public QTextBrowser
 public:
     BookWidget();
 
-    void load_ot();
-    void load_nt();
+    void load_ot(QSqlQuery &query);
+    void load_nt(QSqlQuery &query);
 
     static const std::vector<QString> &get_books();
 

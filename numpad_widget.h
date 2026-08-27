@@ -2,9 +2,20 @@
 #define NUMPAD_WIDGET_H
 
 #include <QGridLayout>
+#include <QRunnable>
 #include <QWidget>
 
 #include "rich_text_button.h"
+
+class GetMaxChapterTask : public QObject, public QRunnable
+{
+    Q_OBJECT
+public:
+    void run() override;
+    QString book;
+signals:
+    void finished(int max_chapter);
+};
 
 class NumpadWidget : public QWidget
 {
@@ -17,6 +28,8 @@ public:
 signals:
     void go_back();
     void go_next(const QString &book, int chapter, int verse, int max_verse);
+    void loading();
+    void loaded();
 
 private:
     void keyPressEvent(QKeyEvent *event) override;
@@ -35,7 +48,6 @@ private:
     RichTextButton backspace_key;
     QPixmap backspace_pixmap;
 
-    QString book;
     int chapter;
     int max_chapter;
     int verse;
@@ -45,6 +57,8 @@ private:
         chapter,
         verse
     } mode;
+
+    GetMaxChapterTask get_max_chapter_task;
 };
 
 #endif

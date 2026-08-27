@@ -72,7 +72,7 @@ NumpadWidget::NumpadWidget()
                         auto sql{QString(R"sql(
                             SELECT MAX("Verse") FROM "bsb" WHERE "Book" = '%1' AND "Chapter" = '%2';
                         )sql")
-                                     .arg(book)
+                                     .arg(get_max_chapter_task.book)
                                      .arg(chapter)};
                         QSqlQuery query{sql};
                         while (query.next())
@@ -80,7 +80,7 @@ NumpadWidget::NumpadWidget()
                             max_verse = query.value(0).toInt();
                         }
                         prompt.setText(QString("<h1>%1 %2:(1 to %3)</h1>")
-                                           .arg(book)
+                                           .arg(get_max_chapter_task.book)
                                            .arg(chapter)
                                            .arg(max_verse));
                     }
@@ -95,14 +95,23 @@ NumpadWidget::NumpadWidget()
                         verse = std::clamp(input_text.toInt(), 1, max_verse);
                     }
                     prompt.setText(QString("<h1>%1 (1 to %2)</h1>")
-                                       .arg(book)
+                                       .arg(get_max_chapter_task.book)
                                        .arg(max_chapter));
                     input_text.clear();
                     input.setText(QString("<h1>%1</h1>").arg(input_text));
                     mode = Mode::chapter;
-                    emit go_next(book, chapter, verse, max_verse);
+                    emit go_next(get_max_chapter_task.book, chapter, verse,
+                                 max_verse);
                     break;
                 }
+            });
+    connect(&get_max_chapter_task, &GetMaxChapterTask::finished,
+            [this](int max_chapter)
+            {
+                prompt.setText(QString("<h1>%1 (1 to %2)</h1>")
+                                   .arg(get_max_chapter_task.book)
+                                   .arg(max_chapter));
+                emit loaded();
             });
     grid_layout.addWidget(&done_key, 3, 3);
 
@@ -116,21 +125,11 @@ NumpadWidget::NumpadWidget()
 
 void NumpadWidget::set_book(const QString &book)
 {
-    this->book = book;
+    get_max_chapter_task.book = book;
 
-    auto sql{QString(R"sql(
-        SELECT MAX("Chapter") FROM "bsb" WHERE "Book" = '%1';
-    )sql")
-                 .arg(book)};
-    QSqlQuery query{sql};
+    QThreadPool::globalInstance()->start(&get_max_chapter_task);
 
-    while (query.next())
-    {
-        max_chapter = query.value(0).toInt();
-    }
-
-    this->prompt.setText(
-        QString("<h1>%1 (1 to %2)</h1>").arg(book).arg(max_chapter));
+    emit loading();
 }
 
 void NumpadWidget::keyPressEvent(QKeyEvent *event)
@@ -146,8 +145,9 @@ void NumpadWidget::keyPressEvent(QKeyEvent *event)
             emit go_back();
             break;
         case Mode::verse:
-            prompt.setText(
-                QString("<h1>%1 (1 to %2)</h1>").arg(book).arg(max_chapter));
+            prompt.setText(QString("<h1>%1 (1 to %2)</h1>")
+                               .arg(get_max_chapter_task.book)
+                               .arg(max_chapter));
             input_text.clear();
             input.setText(QString("<h1>%1</h1>").arg(input_text));
             mode = Mode::chapter;
@@ -155,4 +155,15 @@ void NumpadWidget::keyPressEvent(QKeyEvent *event)
         }
         break;
     }
+}
+
+void GetMaxChapterTask::run()
+{
+    auto sql{QString(R"sql(
+        SELECT MAX("Chapter") FROM "bsb" WHERE "Book" = '%1';
+    )sql")
+                 .arg(book)};
+    QSqlQuery query{sql};
+
+    emit finished(query.value(0).toInt());
 }

@@ -18,6 +18,7 @@ qt_add_executable(bible_mobile
     book_widget.h book_widget.cpp
     numpad_widget.h numpad_widget.cpp
     verse_widget.h verse_widget.cpp
+    loader.h loader.cpp
 )
 
 target_link_libraries(bible_mobile

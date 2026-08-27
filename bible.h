@@ -3,28 +3,32 @@
 
 // #include <QTextBrowser>
 
-#include <QStackedLayout>
-#include <QWidget>
+#include <QStackedWidget>
+#include <QThread>
 
 #include "book_widget.h"
 #include "home_widget.h"
+#include "loader.h"
 #include "numpad_widget.h"
 #include "verse_widget.h"
 
-class Bible : public QWidget
+class Bible : public QStackedWidget
 {
 public:
     Bible();
+    ~Bible();
 
 private:
     void keyPressEvent(QKeyEvent *event) override;
-
-    QStackedLayout layout;
 
     HomeWidget home_widget;
     BookWidget book_widget;
     NumpadWidget numpad_widget;
     VerseWidget verse_widget;
+    QLabel loading_label;
+
+    QThread loader_thread;
+    Loader loader;
 };
 
 #endif

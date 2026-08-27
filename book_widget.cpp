@@ -3,7 +3,6 @@
 #include <QKeyEvent>
 #include <QScrollBar>
 #include <QScroller>
-#include <QSqlQuery>
 
 BookWidget::BookWidget()
 {
@@ -11,12 +10,12 @@ BookWidget::BookWidget()
     horizontalScrollBar()->setDisabled(true);
     QScroller::grabGesture(viewport(), QScroller::LeftMouseButtonGesture);
     setOpenLinks(false);
+}
 
+void BookWidget::load_ot(QSqlQuery &query)
+{
     if (ot_books_html.isEmpty())
     {
-        QSqlQuery query{R"sql(
-            SELECT DISTINCT "Book" FROM "bsb" WHERE "Language" = 'Hebrew';
-        )sql"};
         QString ot_book;
         while (query.next())
         {
@@ -27,12 +26,13 @@ BookWidget::BookWidget()
                     .arg(ot_book));
         }
     }
+    setHtml(ot_books_html);
+}
 
+void BookWidget::load_nt(QSqlQuery &query)
+{
     if (nt_books_html.isEmpty())
     {
-        QSqlQuery query{R"sql(
-            SELECT DISTINCT "Book" FROM "bsb" WHERE "Language" = 'Greek';
-        )sql"};
         QString nt_book;
         while (query.next())
         {
@@ -43,11 +43,8 @@ BookWidget::BookWidget()
                     .arg(nt_book));
         }
     }
+    setHtml(nt_books_html);
 }
-
-void BookWidget::load_ot() { setHtml(ot_books_html); }
-
-void BookWidget::load_nt() { setHtml(nt_books_html); }
 
 const std::vector<QString> &BookWidget::get_books() { return books; }
 
