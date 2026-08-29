@@ -21,6 +21,11 @@ public:
 private:
     void keyPressEvent(QKeyEvent *event) override;
 
+    void ot_books_loaded(const QString &html,
+                         const std::vector<QString> &books);
+    void nt_books_loaded(const QString &html,
+                         const std::vector<QString> &books);
+
     HomeWidget home_widget;
     BookWidget book_widget;
     NumpadWidget numpad_widget;

@@ -10,8 +10,8 @@ class BookWidget : public QTextBrowser
 public:
     BookWidget();
 
-    void load_ot(QSqlQuery &query);
-    void load_nt(QSqlQuery &query);
+    void load_ot(const QString &html, const std::vector<QString> &books);
+    void load_nt(const QString &html, const std::vector<QString> &books);
 
     static const std::vector<QString> &get_books();
 

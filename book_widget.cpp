@@ -12,36 +12,28 @@ BookWidget::BookWidget()
     setOpenLinks(false);
 }
 
-void BookWidget::load_ot(QSqlQuery &query)
+void BookWidget::load_ot(const QString &html, const std::vector<QString> &books)
 {
     if (ot_books_html.isEmpty())
     {
-        QString ot_book;
-        while (query.next())
-        {
-            ot_book = query.value(0).toString();
-            books.emplace_back(ot_book);
-            ot_books_html.append(
-                QString("<h1 align=\"center\"><a href=\"%1\">%1</a></h1>")
-                    .arg(ot_book));
-        }
+        ot_books_html = html;
+    }
+    if (!books.empty())
+    {
+        this->books.insert(this->books.end(), books.begin(), books.end());
     }
     setHtml(ot_books_html);
 }
 
-void BookWidget::load_nt(QSqlQuery &query)
+void BookWidget::load_nt(const QString &html, const std::vector<QString> &books)
 {
     if (nt_books_html.isEmpty())
     {
-        QString nt_book;
-        while (query.next())
-        {
-            nt_book = query.value(0).toString();
-            books.emplace_back(nt_book);
-            nt_books_html.append(
-                QString("<h1 align=\"center\"><a href=\"%1\">%1</a></h1>")
-                    .arg(nt_book));
-        }
+        nt_books_html = html;
+    }
+    if (!books.empty())
+    {
+        this->books.insert(this->books.end(), books.begin(), books.end());
     }
     setHtml(nt_books_html);
 }

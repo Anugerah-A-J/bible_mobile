@@ -14,30 +14,20 @@ Bible::Bible() : loading_label{"<h1 align=\"center\">Loading...<h1>"}
     loader.moveToThread(&loader_thread);
 
     connect(&home_widget, &HomeWidget::goto_ot,
-            [this]()
-            {
-                loader.load_ot_books();
-                setCurrentWidget(&loading_label);
-            });
-    connect(&loader, &Loader::ot_books_loaded,
-            [this](QSqlQuery &query)
-            {
-                book_widget.load_ot(query);
-                setCurrentWidget(&book_widget);
-            });
+            [this]() { setCurrentWidget(&loading_label); });
+    connect(&home_widget, &HomeWidget::goto_ot, &loader,
+            &Loader::load_ot_books);
+
+    connect(&loader, &Loader::ot_books_loaded, this,
+            &Bible::ot_books_loaded); // use lambda as slot doesnt work here
 
     connect(&home_widget, &HomeWidget::goto_nt,
-            [this]()
-            {
-                loader.load_nt_books();
-                setCurrentWidget(&loading_label);
-            });
-    connect(&loader, &Loader::nt_books_loaded,
-            [this](QSqlQuery &query)
-            {
-                book_widget.load_nt(query);
-                setCurrentWidget(&book_widget);
-            });
+            [this]() { setCurrentWidget(&loading_label); });
+    connect(&home_widget, &HomeWidget::goto_nt, &loader,
+            &Loader::load_nt_books);
+
+    connect(&loader, &Loader::nt_books_loaded, this,
+            &Bible::nt_books_loaded); // use lambda as slot doesnt work here
 
     connect(&book_widget, &BookWidget::go_back,
             [this]() { setCurrentWidget(&home_widget); });
@@ -90,4 +80,18 @@ void Bible::keyPressEvent(QKeyEvent *event)
         }
         break;
     }
+}
+
+void Bible::ot_books_loaded(const QString &html,
+                            const std::vector<QString> &books)
+{
+    book_widget.load_ot(html, books);
+    setCurrentWidget(&book_widget);
+}
+
+void Bible::nt_books_loaded(const QString &html,
+                            const std::vector<QString> &books)
+{
+    book_widget.load_nt(html, books);
+    setCurrentWidget(&book_widget);
 }
