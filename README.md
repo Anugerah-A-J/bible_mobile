@@ -18,6 +18,8 @@ weird bug: pressing back key at book widget triggers exit. This only happens whe
 [x] handle back from crossref link
 [x] handle footnotes link
 [x] handle original word link
+[ ] multithreading
+[ ] Back and Next button
 [ ] format footnotes link
 [ ] format original word link
 

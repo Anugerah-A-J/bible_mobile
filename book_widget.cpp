@@ -12,30 +12,32 @@ BookWidget::BookWidget()
     setOpenLinks(false);
 }
 
-void BookWidget::load_ot(const QString &html, const std::vector<QString> &books)
+void BookWidget::load_ot(const QString &content,
+                         const std::vector<QString> &books)
 {
-    if (ot_books_html.isEmpty())
+    if (ot_books_content.isEmpty())
     {
-        ot_books_html = html;
+        ot_books_content = content;
     }
     if (!books.empty())
     {
         this->books.insert(this->books.end(), books.begin(), books.end());
     }
-    setHtml(ot_books_html);
+    setHtml(ot_books_content);
 }
 
-void BookWidget::load_nt(const QString &html, const std::vector<QString> &books)
+void BookWidget::load_nt(const QString &content,
+                         const std::vector<QString> &books)
 {
-    if (nt_books_html.isEmpty())
+    if (nt_books_content.isEmpty())
     {
-        nt_books_html = html;
+        nt_books_content = content;
     }
     if (!books.empty())
     {
         this->books.insert(this->books.end(), books.begin(), books.end());
     }
-    setHtml(nt_books_html);
+    setHtml(nt_books_content);
 }
 
 const std::vector<QString> &BookWidget::get_books() { return books; }

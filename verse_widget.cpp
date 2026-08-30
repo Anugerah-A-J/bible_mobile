@@ -1,11 +1,9 @@
 #include "verse_widget.h"
-#include "book_widget.h"
 
 #include <QAbstractTextDocumentLayout>
 #include <QDesktopServices>
 #include <QKeyEvent>
 #include <QMessageBox>
-#include <QRegularExpression>
 #include <QScrollBar>
 #include <QScroller>
 #include <QSqlQuery>
@@ -14,7 +12,7 @@
 VerseWidget::VerseWidget()
 {
     book_and_chapter_label_texts.reserve(max_history_count);
-    htmls.reserve(max_history_count);
+    contents.reserve(max_history_count);
     vscrollbar_values.reserve(max_history_count);
 
     text_browser.verticalScrollBar()->setDisabled(true);
@@ -76,7 +74,7 @@ VerseWidget::VerseWidget()
                 }
                 else
                 {
-                    if (htmls.size() == max_history_count)
+                    if (contents.size() == max_history_count)
                     {
                         QMessageBox msg_box{this};
                         msg_box.setText("Your history is full, back up!");
@@ -92,109 +90,30 @@ VerseWidget::VerseWidget()
                     auto book{href_str_lst[0]};
                     auto chapter{href_str_lst[1].toInt()};
                     auto verse{href_str_lst[2].toInt()};
-                    int max_verse;
-                    QSqlQuery query{QString(R"sql(
-                        SELECT MAX("Verse") FROM "bsb" WHERE "Book" = '%1' AND "Chapter" = '%2';
-                    )sql")
-                                        .arg(book)
-                                        .arg(chapter)};
-                    while (query.next())
-                    {
-                        max_verse = query.value(0).toInt();
-                    }
-                    load(book, chapter, verse, max_verse);
-                    fill_trigger_vscrollbar_value();
+                    // int max_verse;
+                    // QSqlQuery query{QString(R"sql(
+                    //     SELECT MAX("Verse") FROM "bsb" WHERE "Book" = '%1'
+                    //     AND "Chapter" = '%2';
+                    // )sql")
+                    //                     .arg(book)
+                    //                     .arg(chapter)};
+                    // while (query.next())
+                    // {
+                    //     max_verse = query.value(0).toInt();
+                    // }
+                    emit go_to(book, chapter, verse);
                 }
             });
 }
 
-void VerseWidget::load(const QString &book, int chapter, int scroll_to_verse,
+void VerseWidget::load(const QString &book_and_chapter_text,
+                       const QString &content, int scroll_to_verse,
                        int max_verse)
 {
-    book_and_chapter_label.setText(
-        QString("<h1 align=\"center\">%1 %2</h1>").arg(book).arg(chapter));
-    QSqlQuery query{QString(R"sql(
-        SELECT "Book", "Chapter", "Verse", "Hdg", "Crossref", "Original", "Translit", "Parsing", "BSB", "footnotes"
-        FROM "bsb"
-        WHERE "Book" = '%1' AND "Chapter" = '%2';
-    )sql")
-                        .arg(book)
-                        .arg(chapter)};
+    book_and_chapter_label.setText(book_and_chapter_text);
 
-    QString html;
-    QString prev_hdg;
-    int prev_verse{0};
-    while (query.next())
-    {
-        auto hdg{query.value(3).toString().trimmed()};
-        hdg.replace(QRegularExpression("<p class=\\|hdg\\|>(.*)"),
-                    "<h1 align=\"center\">\\1</h1>");
-        hdg.replace(QRegularExpression("<p class=\\|subhdg\\|>(.*)"),
-                    "<h2 align=\"center\">\\1</h2>");
-        if (hdg != prev_hdg)
-        {
-            html.append(hdg);
-            prev_hdg = hdg;
-            auto crossref{query.value(4).toString().trimmed().split(", ")};
-            for (auto &a : crossref)
-            {
-                a = QString("<a href=\"%2\">%1</a>")
-                        .arg(a)
-                        .arg(a.replace(QRegularExpression(" +(\\d+):"),
-                                       "/\\1/"));
-                qDebug() << QString("a: %1").arg(a);
-            }
-            html.append(QString(R"(
-                <p align="center" style="font-size:x-large">
-                    %1
-                </p>
-            )")
-                            .arg(crossref.join(", ")));
-        }
-        auto verse{query.value(2).toInt()};
-        if (verse != prev_verse)
-        {
-            html.append(QString(R"(
-                <p align="center" style="font-size:xx-large">
-                    <a name="%1"></a>
-                    %1
-                </p>
-            )")
-                            .arg(verse));
-            prev_verse = verse;
-        }
-        html.append(QString(R"(
-             <table>
-                <tr>
-                    <td align="left" width="50%">
-                        <a href="https://www.google.com/search?q=%1+mean" style="font-size:x-large">
-                            %1
-                        </a>
-                        <br>
-                        <span style="font-size:large; color:gray">
-                            %2<br>%3
-                        </span>
-                    </td>
-                    <td width="50%">
-                        <span style="font-size:x-large">
-                            %4
-                        </span>
-                        <br>
-                        <span style="font-size:large; color:gray">
-                            %5
-                        </span>
-                    </td>
-                </tr>
-            </table>
-        )")
-                        .arg(query.value(5).toString().trimmed())
-                        .arg(query.value(6).toString().trimmed())
-                        .arg(query.value(7).toString().trimmed())
-                        .arg(query.value(8).toString().trimmed())
-                        .arg(to_footnote(query.value(9).toString().trimmed())));
-    }
-    text_browser.setHtml(html);
-    htmls.emplace_back(html);
+    text_browser.setHtml(content);
+    contents.emplace_back(content);
     trigger_vscrollbar_value.clear();
     trigger_vscrollbar_value.reserve(max_verse);
     if (scroll_to_verse != 1)
@@ -210,10 +129,10 @@ void VerseWidget::keyPressEvent(QKeyEvent *event)
     switch (event->key())
     {
     case Qt::Key_Back:
-        htmls.pop_back();
+        contents.pop_back();
         if (!vscrollbar_values.empty())
         {
-            text_browser.setHtml(htmls.back());
+            text_browser.setHtml(contents.back());
             text_browser.verticalScrollBar()->setValue(
                 vscrollbar_values.back());
             book_and_chapter_label.setText(book_and_chapter_label_texts.back());
@@ -325,22 +244,4 @@ QRectF VerseWidget::rect_for_position(QTextDocument *doc, int position) const
 void VerseWidget::showEvent(QShowEvent *event)
 {
     fill_trigger_vscrollbar_value();
-}
-
-QString VerseWidget::to_footnote(const QString &raw_footnote) const
-{
-    if (raw_footnote.isEmpty())
-    {
-        return {};
-    }
-    QString footnote = raw_footnote;
-    for (auto &book : BookWidget::get_books())
-    {
-        qDebug() << QString("book: %1").arg(book);
-        footnote.replace(QRegularExpression(
-                             QString("(%1) +(\\d+):(\\d+)(–?\\d*)").arg(book)),
-                         "<a href=\"\\1/\\2/\\3\">\\1 \\2:\\3\\4</a>");
-    }
-    qDebug() << QString("footnote: %1").arg(footnote);
-    return footnote;
 }

@@ -11,18 +11,18 @@ class VerseWidget : public QWidget
 public:
     VerseWidget();
 
-    void load(const QString &book, int chapter, int scroll_to_verse,
-              int max_verse);
+    void load(const QString &book_and_chapter_text, const QString &content,
+              int scroll_to_verse, int max_verse);
 
 signals:
     void go_back();
+    void go_to(const QString &book, int chapter, int verse);
 
 private:
     void keyPressEvent(QKeyEvent *event) override;
     void fill_trigger_vscrollbar_value();
     QRectF rect_for_position(QTextDocument *doc, int position) const;
     void showEvent(QShowEvent *event) override;
-    QString to_footnote(const QString &raw_footnote) const;
 
     QVBoxLayout layout;
     QLabel book_and_chapter_label;
@@ -31,7 +31,7 @@ private:
     std::vector<int> trigger_vscrollbar_value;
     static constexpr auto max_history_count{3};
     std::vector<QString> book_and_chapter_label_texts;
-    std::vector<QString> htmls;
+    std::vector<QString> contents;
     std::vector<int> vscrollbar_values;
 };
 
