@@ -42,7 +42,7 @@ Bible::Bible() : loading_label{"<h1 align=\"center\">Loading...<h1>"}
             &Loader::finding_max_chapter);
 
     connect(&loader, &Loader::max_chapter_found, this,
-            &Bible::max_chapter_found);
+            &Bible::max_chapter_found); // use lambda as slot doesnt work here
 
     connect(&numpad_widget, &NumpadWidget::go_back,
             [this]() { setCurrentWidget(&book_widget); });
@@ -52,14 +52,16 @@ Bible::Bible() : loading_label{"<h1 align=\"center\">Loading...<h1>"}
     connect(&numpad_widget, &NumpadWidget::goto_verse_mode, &loader,
             &Loader::finding_max_verse);
 
-    connect(&loader, &Loader::max_verse_found, this, &Bible::max_verse_found);
+    connect(&loader, &Loader::max_verse_found, this,
+            &Bible::max_verse_found); // use lambda as slot doesnt work here
 
     connect(&numpad_widget, &NumpadWidget::go_next, this,
             &Bible::show_loading_label);
     connect(&numpad_widget, &NumpadWidget::go_next, &loader,
             &Loader::load_verses_1);
 
-    connect(&loader, &Loader::verses_loaded, this, &Bible::verses_loaded);
+    connect(&loader, &Loader::verses_loaded, this,
+            &Bible::verses_loaded); // use lambda as slot doesnt work here
 
     connect(&verse_widget, &VerseWidget::go_back,
             [this]() { setCurrentWidget(&numpad_widget); });

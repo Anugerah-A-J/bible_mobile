@@ -1,6 +1,8 @@
 #ifndef VERSE_WIDGET_H
 #define VERSE_WIDGET_H
 
+#include "rich_text_button.h"
+
 #include <QLabel>
 #include <QTextBrowser>
 #include <QVBoxLayout>
@@ -28,6 +30,14 @@ private:
     QLabel book_and_chapter_label;
     QLabel verse_label;
     QTextBrowser text_browser;
+
+    QHBoxLayout hbox_layout;
+    QPixmap prev_pixmap;
+    QPixmap next_pixmap;
+    RichTextButton prev_button;
+    QLabel dummy;
+    RichTextButton next_button;
+
     std::vector<int> trigger_vscrollbar_value;
     static constexpr auto max_history_count{3};
     std::vector<QString> book_and_chapter_label_texts;

@@ -10,6 +10,11 @@
 #include <QTextBlock>
 
 VerseWidget::VerseWidget()
+    : prev_pixmap{
+          ":/icon/arrow_back_24dp_CCCCCC_FILL0_wght400_GRAD0_opsz24.svg"},
+      next_pixmap{
+          ":/icon/arrow_forward_24dp_CCCCCC_FILL0_wght400_GRAD0_opsz24.svg"},
+      dummy{"<h1></h1>"}
 {
     book_and_chapter_label_texts.reserve(max_history_count);
     contents.reserve(max_history_count);
@@ -22,10 +27,18 @@ VerseWidget::VerseWidget()
     text_browser.setTextInteractionFlags(Qt::LinksAccessibleByMouse);
     text_browser.setOpenLinks(false);
 
-    setLayout(&layout);
+    prev_button.setPixmap(prev_pixmap);
+    next_button.setPixmap(next_pixmap);
+
+    hbox_layout.addWidget(&prev_button, 1);
+    hbox_layout.addWidget(&dummy);
+    hbox_layout.addWidget(&next_button, 1);
+
     layout.addWidget(&book_and_chapter_label);
     layout.addWidget(&verse_label);
     layout.addWidget(&text_browser);
+    layout.addLayout(&hbox_layout);
+    setLayout(&layout);
 
     connect(
         text_browser.verticalScrollBar(), &QAbstractSlider::valueChanged,
