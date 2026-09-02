@@ -13,7 +13,7 @@ class VerseWidget : public QWidget
 public:
     VerseWidget();
 
-    void load(const QString &book_and_chapter_text, const QString &content,
+    void load(const QString &book, int chapter, const QString &content,
               int scroll_to_verse, int max_verse);
 
 signals:
@@ -40,7 +40,8 @@ private:
 
     std::vector<int> trigger_vscrollbar_value;
     static constexpr auto max_history_count{3};
-    std::vector<QString> book_and_chapter_label_texts;
+    std::vector<QString> books;
+    std::vector<QString> chapters;
     std::vector<QString> contents;
     std::vector<int> vscrollbar_values;
 };

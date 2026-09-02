@@ -19,9 +19,11 @@ weird bug: pressing back key at book widget triggers exit. This only happens whe
 [x] handle footnotes link
 [x] handle original word link
 [x] multithreading
-[ ] prev and next button
-    [ ] layouting
+[-] prev and next button
+    [x] layouting
     [ ] connecting
+        [ ] caching max chapter in BookWidget
+        [ ] integrate to VerseWidget navigation stack
 [ ] format footnotes link
 [ ] format original word link
 

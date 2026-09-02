@@ -3,7 +3,6 @@
 #include <QAbstractTextDocumentLayout>
 #include <QDesktopServices>
 #include <QKeyEvent>
-#include <QMessageBox>
 #include <QScrollBar>
 #include <QScroller>
 #include <QSqlQuery>
@@ -26,20 +25,6 @@ VerseWidget::VerseWidget()
                            QScroller::LeftMouseButtonGesture);
     text_browser.setTextInteractionFlags(Qt::LinksAccessibleByMouse);
     text_browser.setOpenLinks(false);
-
-    prev_button.setPixmap(prev_pixmap);
-    next_button.setPixmap(next_pixmap);
-
-    hbox_layout.addWidget(&prev_button, 1);
-    hbox_layout.addWidget(&dummy);
-    hbox_layout.addWidget(&next_button, 1);
-
-    layout.addWidget(&book_and_chapter_label);
-    layout.addWidget(&verse_label);
-    layout.addWidget(&text_browser);
-    layout.addLayout(&hbox_layout);
-    setLayout(&layout);
-
     connect(
         text_browser.verticalScrollBar(), &QAbstractSlider::valueChanged,
         [this](int value)
@@ -75,7 +60,6 @@ VerseWidget::VerseWidget()
                                         .arg(trigger_vscrollbar_value.size()));
             }
         });
-
     connect(&text_browser, &QTextBrowser::anchorClicked,
             [this](const QUrl &href)
             {
@@ -89,10 +73,14 @@ VerseWidget::VerseWidget()
                 {
                     if (contents.size() == max_history_count)
                     {
-                        QMessageBox msg_box{this};
-                        msg_box.setText("Your history is full, back up!");
-                        msg_box.exec();
-                        return;
+                        // QMessageBox msg_box{this};
+                        // msg_box.setText("Your history is full, back up!");
+                        // msg_box.exec();
+                        // return;
+                        books.erase(books.begin());
+                        chapters.erase(chapters.begin());
+                        contents.erase(contents.begin());
+                        vscrollbar_values.erase(vscrollbar_values.begin());
                     }
                     vscrollbar_values.emplace_back(
                         text_browser.verticalScrollBar()->value());
@@ -117,13 +105,40 @@ VerseWidget::VerseWidget()
                     emit go_to(book, chapter, verse);
                 }
             });
+
+    prev_button.setPixmap(prev_pixmap);
+    connect(&prev_button, &RichTextButton::clicked,
+            [this]()
+            {
+                ;
+                emit go_to(, , 1);
+            });
+    next_button.setPixmap(next_pixmap);
+    connect(&next_button, &RichTextButton::clicked,
+            [this]()
+            {
+                ;
+                emit go_to(, , 1);
+            });
+
+    hbox_layout.addWidget(&prev_button, 1);
+    hbox_layout.addWidget(&dummy);
+    hbox_layout.addWidget(&next_button, 1);
+
+    layout.addWidget(&book_and_chapter_label);
+    layout.addWidget(&verse_label);
+    layout.addWidget(&text_browser);
+    layout.addLayout(&hbox_layout);
+    setLayout(&layout);
 }
 
-void VerseWidget::load(const QString &book_and_chapter_text,
-                       const QString &content, int scroll_to_verse,
-                       int max_verse)
+void VerseWidget::load(const QString &book, int chapter, const QString &content,
+                       int scroll_to_verse, int max_verse)
 {
-    book_and_chapter_label.setText(book_and_chapter_text);
+    this->book    = book;
+    this->chapter = chapter;
+    book_and_chapter_label.setText(
+        QString("<h1 align=\"center\">%1 %2</h1>").arg(book).arg(chapter));
 
     text_browser.setHtml(content);
     contents.emplace_back(content);

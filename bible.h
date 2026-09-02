@@ -22,15 +22,14 @@ private:
     void keyPressEvent(QKeyEvent *event) override;
     void show_loading_label();
 
-    void ot_books_loaded(const QString &content,
-                         const std::vector<QString> &books);
-    void nt_books_loaded(const QString &content,
-                         const std::vector<QString> &books);
+    void ot_loaded(const QString &ot_content, const QString &nt_content,
+                   const std::vector<QString> &books);
+    void nt_loaded(const QString &ot_content, const QString &nt_content,
+                   const std::vector<QString> &books);
     void max_chapter_found(int max_chapter);
     void max_verse_found(int max_verse);
-    void verses_loaded(const QString &book_and_chapter_text,
-                       const QString &content, int scroll_to_verse,
-                       int max_verse);
+    void verses_loaded(const QString &book, int chapter, const QString &content,
+                       int scroll_to_verse, int max_verse);
 
     HomeWidget home_widget;
     BookWidget book_widget;

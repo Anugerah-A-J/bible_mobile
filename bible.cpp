@@ -15,19 +15,17 @@ Bible::Bible() : loading_label{"<h1 align=\"center\">Loading...<h1>"}
 
     connect(&home_widget, &HomeWidget::goto_ot, this,
             &Bible::show_loading_label);
-    connect(&home_widget, &HomeWidget::goto_ot, &loader,
-            &Loader::load_ot_books);
+    connect(&home_widget, &HomeWidget::goto_ot, &loader, &Loader::load_ot);
 
-    connect(&loader, &Loader::ot_books_loaded, this,
-            &Bible::ot_books_loaded); // use lambda as slot doesnt work here
+    connect(&loader, &Loader::ot_loaded, this,
+            &Bible::ot_loaded); // use lambda as slot doesnt work here
 
     connect(&home_widget, &HomeWidget::goto_nt, this,
             &Bible::show_loading_label);
-    connect(&home_widget, &HomeWidget::goto_nt, &loader,
-            &Loader::load_nt_books);
+    connect(&home_widget, &HomeWidget::goto_nt, &loader, &Loader::load_nt);
 
-    connect(&loader, &Loader::nt_books_loaded, this,
-            &Bible::nt_books_loaded); // use lambda as slot doesnt work here
+    connect(&loader, &Loader::nt_loaded, this,
+            &Bible::nt_loaded); // use lambda as slot doesnt work here
 
     connect(&book_widget, &BookWidget::go_back,
             [this]() { setCurrentWidget(&home_widget); });
@@ -101,17 +99,17 @@ void Bible::keyPressEvent(QKeyEvent *event)
 
 void Bible::show_loading_label() { setCurrentWidget(&loading_label); }
 
-void Bible::ot_books_loaded(const QString &content,
-                            const std::vector<QString> &books)
+void Bible::ot_loaded(const QString &ot_content, const QString &nt_content,
+                      const std::vector<QString> &books)
 {
-    book_widget.load_ot(content, books);
+    book_widget.load_ot(ot_content, nt_content, books);
     setCurrentWidget(&book_widget);
 }
 
-void Bible::nt_books_loaded(const QString &content,
-                            const std::vector<QString> &books)
+void Bible::nt_loaded(const QString &ot_content, const QString &nt_content,
+                      const std::vector<QString> &books)
 {
-    book_widget.load_nt(content, books);
+    book_widget.load_nt(ot_content, nt_content, books);
     setCurrentWidget(&book_widget);
 }
 
@@ -127,11 +125,10 @@ void Bible::max_verse_found(int max_verse)
     setCurrentWidget(&numpad_widget);
 }
 
-void Bible::verses_loaded(const QString &book_and_chapter_text,
+void Bible::verses_loaded(const QString &book, int chapter,
                           const QString &content, int scroll_to_verse,
                           int max_verse)
 {
-    verse_widget.load(book_and_chapter_text, content, scroll_to_verse,
-                      max_verse);
+    verse_widget.load(book, chapter, content, scroll_to_verse, max_verse);
     setCurrentWidget(&verse_widget);
 }

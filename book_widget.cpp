@@ -12,31 +12,17 @@ BookWidget::BookWidget()
     setOpenLinks(false);
 }
 
-void BookWidget::load_ot(const QString &content,
+void BookWidget::load_ot(const QString &ot_content, const QString &nt_content,
                          const std::vector<QString> &books)
 {
-    if (ot_books_content.isEmpty())
-    {
-        ot_books_content = content;
-    }
-    if (!books.empty())
-    {
-        this->books.insert(this->books.end(), books.begin(), books.end());
-    }
+    load(ot_content, nt_content, books);
     setHtml(ot_books_content);
 }
 
-void BookWidget::load_nt(const QString &content,
+void BookWidget::load_nt(const QString &ot_content, const QString &nt_content,
                          const std::vector<QString> &books)
 {
-    if (nt_books_content.isEmpty())
-    {
-        nt_books_content = content;
-    }
-    if (!books.empty())
-    {
-        this->books.insert(this->books.end(), books.begin(), books.end());
-    }
+    load(ot_content, nt_content, books);
     setHtml(nt_books_content);
 }
 
@@ -49,5 +35,22 @@ void BookWidget::keyPressEvent(QKeyEvent *event)
     case Qt::Key_Back:
         emit go_back();
         break;
+    }
+}
+
+void BookWidget::load(const QString &ot_content, const QString &nt_content,
+                      const std::vector<QString> &books)
+{
+    if (ot_books_content.isEmpty())
+    {
+        ot_books_content = ot_content;
+    }
+    if (nt_books_content.isEmpty())
+    {
+        nt_books_content = nt_content;
+    }
+    if (!books.empty())
+    {
+        this->books = books;
     }
 }
