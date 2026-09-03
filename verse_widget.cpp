@@ -1,4 +1,5 @@
 #include "verse_widget.h"
+#include "book_widget.h"
 
 #include <QAbstractTextDocumentLayout>
 #include <QDesktopServices>
@@ -15,7 +16,8 @@ VerseWidget::VerseWidget()
           ":/icon/arrow_forward_24dp_CCCCCC_FILL0_wght400_GRAD0_opsz24.svg"},
       dummy{"<h1></h1>"}
 {
-    book_and_chapter_label_texts.reserve(max_history_count);
+    books.reserve(max_history_count);
+    chapters.reserve(max_history_count);
     contents.reserve(max_history_count);
     vscrollbar_values.reserve(max_history_count);
 
@@ -71,37 +73,12 @@ VerseWidget::VerseWidget()
                 }
                 else
                 {
-                    if (contents.size() == max_history_count)
-                    {
-                        // QMessageBox msg_box{this};
-                        // msg_box.setText("Your history is full, back up!");
-                        // msg_box.exec();
-                        // return;
-                        books.erase(books.begin());
-                        chapters.erase(chapters.begin());
-                        contents.erase(contents.begin());
-                        vscrollbar_values.erase(vscrollbar_values.begin());
-                    }
-                    vscrollbar_values.emplace_back(
-                        text_browser.verticalScrollBar()->value());
-                    book_and_chapter_label_texts.emplace_back(
-                        book_and_chapter_label.text());
+                    stack();
                     qDebug() << QString("href: %1").arg(href_str);
                     auto href_str_lst{href_str.split("/")};
                     auto book{href_str_lst[0]};
                     auto chapter{href_str_lst[1].toInt()};
                     auto verse{href_str_lst[2].toInt()};
-                    // int max_verse;
-                    // QSqlQuery query{QString(R"sql(
-                    //     SELECT MAX("Verse") FROM "bsb" WHERE "Book" = '%1'
-                    //     AND "Chapter" = '%2';
-                    // )sql")
-                    //                     .arg(book)
-                    //                     .arg(chapter)};
-                    // while (query.next())
-                    // {
-                    //     max_verse = query.value(0).toInt();
-                    // }
                     emit go_to(book, chapter, verse);
                 }
             });
@@ -110,15 +87,25 @@ VerseWidget::VerseWidget()
     connect(&prev_button, &RichTextButton::clicked,
             [this]()
             {
-                ;
-                emit go_to(, , 1);
+                auto book{books.back()};
+                auto chapter{chapters.back()};
+                if (BookWidget::prev(book, chapter))
+                {
+                    stack();
+                    emit go_to(book, chapter, 1);
+                }
             });
     next_button.setPixmap(next_pixmap);
     connect(&next_button, &RichTextButton::clicked,
             [this]()
             {
-                ;
-                emit go_to(, , 1);
+                auto book{books.back()};
+                auto chapter{chapters.back()};
+                if (BookWidget::next(book, chapter))
+                {
+                    stack();
+                    emit go_to(book, chapter, 1);
+                }
             });
 
     hbox_layout.addWidget(&prev_button, 1);
@@ -135,13 +122,13 @@ VerseWidget::VerseWidget()
 void VerseWidget::load(const QString &book, int chapter, const QString &content,
                        int scroll_to_verse, int max_verse)
 {
-    this->book    = book;
-    this->chapter = chapter;
     book_and_chapter_label.setText(
         QString("<h1 align=\"center\">%1 %2</h1>").arg(book).arg(chapter));
 
     text_browser.setHtml(content);
     contents.emplace_back(content);
+    books.emplace_back(book);
+    chapters.push_back(chapter);
     trigger_vscrollbar_value.clear();
     trigger_vscrollbar_value.reserve(max_verse);
     if (scroll_to_verse != 1)
@@ -158,17 +145,21 @@ void VerseWidget::keyPressEvent(QKeyEvent *event)
     {
     case Qt::Key_Back:
         contents.pop_back();
+        books.pop_back();
+        chapters.pop_back();
         if (!vscrollbar_values.empty())
         {
             text_browser.setHtml(contents.back());
             text_browser.verticalScrollBar()->setValue(
                 vscrollbar_values.back());
-            book_and_chapter_label.setText(book_and_chapter_label_texts.back());
+            book_and_chapter_label.setText(
+                QString("<h1 align=\"center\">%1 %2</h1>")
+                    .arg(books.back())
+                    .arg(chapters.back()));
 
             fill_trigger_vscrollbar_value();
 
             vscrollbar_values.pop_back();
-            book_and_chapter_label_texts.pop_back();
         }
         else
         {
@@ -272,4 +263,20 @@ QRectF VerseWidget::rect_for_position(QTextDocument *doc, int position) const
 void VerseWidget::showEvent(QShowEvent *event)
 {
     fill_trigger_vscrollbar_value();
+}
+
+void VerseWidget::stack()
+{
+    if (contents.size() == max_history_count)
+    {
+        // QMessageBox msg_box{this};
+        // msg_box.setText("Your history is full, back up!");
+        // msg_box.exec();
+        // return;
+        books.erase(books.begin());
+        chapters.erase(chapters.begin());
+        contents.erase(contents.begin());
+        vscrollbar_values.erase(vscrollbar_values.begin());
+    }
+    vscrollbar_values.emplace_back(text_browser.verticalScrollBar()->value());
 }

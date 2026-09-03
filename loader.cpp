@@ -13,8 +13,9 @@ void Loader::load_ot()
     QString ot{""};
     QString nt{""};
     std::vector<QString> books;
-    load_books(ot, nt, books);
-    emit ot_loaded(ot, nt, books);
+    std::vector<int> chapters;
+    load_books(ot, nt, books, chapters);
+    emit ot_loaded(ot, nt, books, chapters);
 }
 
 void Loader::load_nt()
@@ -22,20 +23,9 @@ void Loader::load_nt()
     QString ot{""};
     QString nt{""};
     std::vector<QString> books;
-    load_books(ot, nt, books);
-    emit nt_loaded(ot, nt, books);
-}
-
-void Loader::finding_max_chapter(const QUrl &book)
-{
-    QSqlQuery query{QString(R"sql(
-        SELECT MAX("Chapter") FROM "bsb" WHERE "Book" = '%1';
-    )sql")
-                        .arg(book.toString())};
-    query.next();
-    emit max_chapter_found(query.value(0).toInt());
-    qDebug()
-        << QString("emit max_chapter_found(%1)").arg(query.value(0).toInt());
+    std::vector<int> chapters;
+    load_books(ot, nt, books, chapters);
+    emit nt_loaded(ot, nt, books, chapters);
 }
 
 void Loader::finding_max_verse(const QString &book, int chapter)
@@ -147,51 +137,6 @@ void Loader::load_verses_2(const QString &book, int chapter,
     load_verses_1(book, chapter, scroll_to_verse, query.value(0).toInt());
 }
 
-// void Loader::load_prev_verse(const QString &book, int chapter)
-// {
-//     if (chapter == 1)
-//     {
-//         auto books{BookWidget::get_books()};
-//         auto it{std::find(books.begin(), books.end(), book)};
-//         if (it != books.begin())
-//         {
-//             auto prev_book{*std::prev(it)};
-//             QSqlQuery query{QString(R"sql(
-//                 SELECT MAX("Chapter") FROM "bsb" WHERE "Book" = '%1';
-//             )sql")
-//                                 .arg(prev_book)};
-//             query.next();
-//             chapter = query.value(0).toInt();
-//             load_verses_2(prev_book, chapter, 1);
-//         }
-//     }
-//     else
-//     {
-//         chapter--;
-//         load_verses_2(book, chapter, 1);
-//     }
-// }
-
-// void Loader::load_next_verse(const QString &book, int chapter, int
-// max_chapter)
-// {
-//     if (chapter == max_chapter)
-//     {
-//         auto books{BookWidget::get_books()};
-//         auto it{std::find(books.begin(), books.end(), book)};
-//         if (it != books.end() - 1)
-//         {
-//             auto next_book{*std::next(it)};
-//             QSqlQuery {}
-//         }
-//     }
-//     else
-//     {
-//         chapter++;
-//         load_verses_2(book, chapter, 1);
-//     }
-// }
-
 void Loader::init()
 {
     if (ever_init)
@@ -225,7 +170,7 @@ QString Loader::to_footnote(const QString &raw_footnote) const
 }
 
 void Loader::load_books(QString &ot_content, QString &nt_content,
-                        std::vector<QString> &books)
+                        std::vector<QString> &books, std::vector<int> &chapters)
 {
     init();
     if (ever_emit_books_loaded)
@@ -233,28 +178,29 @@ void Loader::load_books(QString &ot_content, QString &nt_content,
         return;
     }
     QSqlQuery query{R"sql(
-        SELECT DISTINCT "Book" FROM "bsb" WHERE "Language" = 'Hebrew';
+        SELECT "Language", "Book", MAX("Chapter")
+        FROM "bsb"
+        GROUP BY "Language", "Book";
     )sql"};
-    qDebug() << query.executedQuery();
     QString book;
     while (query.next())
     {
-        book = query.value(0).toString();
+        book = query.value(1).toString();
         books.emplace_back(book);
-        ot_content.append(
-            QString("<h1 align=\"center\"><a href=\"%1\">%1</a></h1>")
-                .arg(book));
-    }
-    query.exec(R"sql(
-        SELECT DISTINCT "Book" FROM "bsb" WHERE "Language" = 'Greek';
-    )sql");
-    while (query.next())
-    {
-        book = query.value(0).toString();
-        books.emplace_back(book);
-        nt_content.append(
-            QString("<h1 align=\"center\"><a href=\"%1\">%1</a></h1>")
-                .arg(book));
+        qDebug() << QString("books.emplace_back(%1)").arg(book);
+        if (query.value(0).toString() == "Hebrew")
+        {
+            ot_content.append(
+                QString("<h1 align=\"center\"><a href=\"%1\">%1</a></h1>")
+                    .arg(book));
+        }
+        else
+        {
+            nt_content.append(
+                QString("<h1 align=\"center\"><a href=\"%1\">%1</a></h1>")
+                    .arg(book));
+        }
+        chapters.push_back(query.value(2).toInt());
     }
     // QThread::sleep(1);
     ever_emit_books_loaded = true;

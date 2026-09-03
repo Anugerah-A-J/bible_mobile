@@ -33,14 +33,18 @@ Bible::Bible() : loading_label{"<h1 align=\"center\">Loading...<h1>"}
     connect(&book_widget, &QTextBrowser::anchorClicked,
             [this](const QUrl &book)
             {
-                setCurrentWidget(&loading_label);
+                // setCurrentWidget(&loading_label);
                 numpad_widget.book = book.toString();
+                numpad_widget.set_max_chapter(
+                    BookWidget::chapter(book.toString()));
+                setCurrentWidget(&numpad_widget);
             });
-    connect(&book_widget, &QTextBrowser::anchorClicked, &loader,
-            &Loader::finding_max_chapter);
+    //     connect(&book_widget, &QTextBrowser::anchorClicked, &loader,
+    //             &Loader::finding_max_chapter);
 
-    connect(&loader, &Loader::max_chapter_found, this,
-            &Bible::max_chapter_found); // use lambda as slot doesnt work here
+    //     connect(&loader, &Loader::max_chapter_found, this,
+    //             &Bible::max_chapter_found); // use lambda as slot doesnt work
+    //             here
 
     connect(&numpad_widget, &NumpadWidget::go_back,
             [this]() { setCurrentWidget(&book_widget); });
@@ -100,24 +104,26 @@ void Bible::keyPressEvent(QKeyEvent *event)
 void Bible::show_loading_label() { setCurrentWidget(&loading_label); }
 
 void Bible::ot_loaded(const QString &ot_content, const QString &nt_content,
-                      const std::vector<QString> &books)
+                      const std::vector<QString> &books,
+                      const std::vector<int> &chapters)
 {
-    book_widget.load_ot(ot_content, nt_content, books);
+    book_widget.load_ot(ot_content, nt_content, books, chapters);
     setCurrentWidget(&book_widget);
 }
 
 void Bible::nt_loaded(const QString &ot_content, const QString &nt_content,
-                      const std::vector<QString> &books)
+                      const std::vector<QString> &books,
+                      const std::vector<int> &chapters)
 {
-    book_widget.load_nt(ot_content, nt_content, books);
+    book_widget.load_nt(ot_content, nt_content, books, chapters);
     setCurrentWidget(&book_widget);
 }
 
-void Bible::max_chapter_found(int max_chapter)
-{
-    numpad_widget.set_max_chapter(max_chapter);
-    setCurrentWidget(&numpad_widget);
-}
+// void Bible::max_chapter_found(int max_chapter)
+// {
+//     numpad_widget.set_max_chapter(max_chapter);
+//     setCurrentWidget(&numpad_widget);
+// }
 
 void Bible::max_verse_found(int max_verse)
 {

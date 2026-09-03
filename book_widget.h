@@ -10,13 +10,22 @@ public:
     BookWidget();
 
     void load_ot(const QString &ot_content, const QString &nt_content,
-                 const std::vector<QString> &books);
+                 const std::vector<QString> &books,
+                 const std::vector<int> &chapters);
     void load_nt(const QString &ot_content, const QString &nt_content,
-                 const std::vector<QString> &books);
+                 const std::vector<QString> &books,
+                 const std::vector<int> &chapters);
 
     static const std::vector<QString> &get_books();
-    static void prev(QString &book, int &chapter);
-    static void next(QString &book, int &chapter);
+
+    // transform book and chapter to its previous neighbor
+    // return true when changed, false when not changed
+    static bool prev(QString &book, int &chapter);
+
+    // transform book and chapter to its next neighbor
+    // return true when changed, false when not changed
+    static bool next(QString &book, int &chapter);
+    static int chapter(const QString &book);
 
 signals:
     void go_back();
@@ -24,12 +33,13 @@ signals:
 private:
     void keyPressEvent(QKeyEvent *event) override;
     void load(const QString &ot_content, const QString &nt_content,
-              const std::vector<QString> &books);
+              const std::vector<QString> &books,
+              const std::vector<int> &chapters);
 
     inline static std::vector<QString> books{};
-    inline static std::vector<int> max_chapters{};
-    inline static QString ot_books_content{};
-    inline static QString nt_books_content{};
+    inline static std::vector<int> chapters{};
+    inline static QString ot_content{};
+    inline static QString nt_content{};
 };
 
 #endif

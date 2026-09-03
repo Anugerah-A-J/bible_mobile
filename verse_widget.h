@@ -25,6 +25,7 @@ private:
     void fill_trigger_vscrollbar_value();
     QRectF rect_for_position(QTextDocument *doc, int position) const;
     void showEvent(QShowEvent *event) override;
+    void stack();
 
     QVBoxLayout layout;
     QLabel book_and_chapter_label;
@@ -41,7 +42,7 @@ private:
     std::vector<int> trigger_vscrollbar_value;
     static constexpr auto max_history_count{3};
     std::vector<QString> books;
-    std::vector<QString> chapters;
+    std::vector<int> chapters;
     std::vector<QString> contents;
     std::vector<int> vscrollbar_values;
 };
