@@ -1,9 +1,11 @@
 #include "verse_widget.h"
 #include "book_widget.h"
+#include "numpad_widget.h"
 
 #include <QAbstractTextDocumentLayout>
 #include <QDesktopServices>
 #include <QKeyEvent>
+#include <QRegularExpression>
 #include <QScrollBar>
 #include <QScroller>
 #include <QSqlQuery>
@@ -66,20 +68,38 @@ VerseWidget::VerseWidget()
             [this](const QUrl &href)
             {
                 auto href_str{href.toString()};
+                qDebug() << QString("link clicked: %1").arg(href_str);
                 if (href_str.contains("google"))
                 {
-                    qDebug() << QString("href: %1").arg(href_str);
                     QDesktopServices::openUrl(href);
                 }
                 else
                 {
                     stack();
-                    qDebug() << QString("href: %1").arg(href_str);
                     auto href_str_lst{href_str.split("/")};
+
                     auto book{href_str_lst[0]};
-                    auto chapter{href_str_lst[1].toInt()};
-                    auto verse{href_str_lst[2].toInt()};
-                    emit go_to(book, chapter, verse);
+                    auto chapter{href_str_lst[1]};
+                    chapter.replace(QRegularExpression("–.*"), "");
+
+                    if (href_str_lst.size() == 3)
+                    {
+                        auto verse{href_str_lst[2]};
+                        verse.replace(QRegularExpression("–.*"), "");
+                        emit go_to(book, chapter.toInt(), verse.toInt());
+                        qDebug() << QString("go_to(%1, %2, %3)")
+                                        .arg(book)
+                                        .arg(chapter)
+                                        .arg(verse);
+                    }
+                    else
+                    {
+                        emit go_to(book, chapter.toInt(), 1);
+                        qDebug() << QString("go_to(%1, %2, %3)")
+                                        .arg(book)
+                                        .arg(chapter)
+                                        .arg(1);
+                    }
                 }
             });
 
@@ -277,6 +297,8 @@ void VerseWidget::stack()
         chapters.erase(chapters.begin());
         contents.erase(contents.begin());
         vscrollbar_values.erase(vscrollbar_values.begin());
+        NumpadWidget::book = books.front();
+        NumpadWidget::set_max_chapter(BookWidget::chapter(books.front()));
     }
     vscrollbar_values.emplace_back(text_browser.verticalScrollBar()->value());
 }

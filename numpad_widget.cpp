@@ -94,12 +94,14 @@ NumpadWidget::NumpadWidget()
     layout.addLayout(&grid_layout);
     layout.addStretch(1);
     setLayout(&layout);
+    instance = this;
 }
 
 void NumpadWidget::set_max_chapter(int max_chapter)
 {
-    this->max_chapter = max_chapter;
-    prompt.setText(QString("<h1>%1 (1 to %2)</h1>").arg(book).arg(max_chapter));
+    NumpadWidget::max_chapter = max_chapter;
+    instance->prompt.setText(
+        QString("<h1>%1 (1 to %2)</h1>").arg(book).arg(max_chapter));
 }
 
 void NumpadWidget::set_max_verse(int max_verse)

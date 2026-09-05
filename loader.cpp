@@ -1,8 +1,10 @@
 #include "loader.h"
 #include "book_widget.h"
 
+#include <QFile>
 #include <QRegularExpression>
 #include <QSqlDatabase>
+#include <QSqlError>
 #include <QThread>
 #include <QUrl>
 
@@ -66,10 +68,20 @@ void Loader::load_verses_1(const QString &book, int chapter,
             auto crossref{query.value(4).toString().trimmed().split(", ")};
             for (auto &a : crossref)
             {
-                a = QString("<a href=\"%2\">%1</a>")
-                        .arg(a)
-                        .arg(a.replace(QRegularExpression(" +(\\d+):"),
-                                       "/\\1/"));
+                if (a.contains(':'))
+                {
+                    a = QString("<a href=\"%2\">%1</a>")
+                            .arg(a)
+                            .arg(a.replace(QRegularExpression(" +(\\d+):"),
+                                           "/\\1/"));
+                }
+                else
+                {
+                    a = QString("<a href=\"%2\">%1</a>")
+                            .arg(a)
+                            .arg(a.replace(QRegularExpression(" +(\\d+)"),
+                                           "/\\1"));
+                }
                 qDebug() << QString("a: %1").arg(a);
             }
             content.append(QString(R"(
@@ -96,7 +108,7 @@ void Loader::load_verses_1(const QString &book, int chapter,
              <table>
                 <tr>
                     <td align="left" width="50%">
-                        <a href="https://www.google.com/search?q=%1+mean" style="font-size:x-large">
+                        <a href="https://www.google.com/search?q=%1+mean" style="font-size:x-large; text-decoration:none">
                             %1
                         </a>
                         <br>
@@ -143,11 +155,15 @@ void Loader::init()
     {
         return;
     }
-    qDebug() << "QSqlDatabase::addDatabase";
     auto bsb{QSqlDatabase::addDatabase("QSQLITE")};
     bsb.setDatabaseName(":/db/bsb.db");
     bsb.setConnectOptions("QSQLITE_OPEN_READONLY;QSQLITE_USE_QT_VFS");
-    bsb.open();
+    if (!bsb.open())
+    {
+        qDebug() << "Opening bsb.db fail: " << bsb.lastError();
+        return;
+    }
+    qDebug() << "Opening bsb.db success";
     ever_init = true;
 }
 
@@ -160,12 +176,12 @@ QString Loader::to_footnote(const QString &raw_footnote) const
     QString footnote = raw_footnote;
     for (auto &book : BookWidget::get_books())
     {
-        qDebug() << QString("book: %1").arg(book);
+        // qDebug() << QString("book: %1").arg(book);
         footnote.replace(QRegularExpression(
                              QString("(%1) +(\\d+):(\\d+)(–?\\d*)").arg(book)),
                          "<a href=\"\\1/\\2/\\3\">\\1 \\2:\\3\\4</a>");
     }
-    qDebug() << QString("footnote: %1").arg(footnote);
+    // qDebug() << QString("footnote: %1").arg(footnote);
     return footnote;
 }
 
@@ -177,18 +193,30 @@ void Loader::load_books(QString &ot_content, QString &nt_content,
     {
         return;
     }
-    QSqlQuery query{R"sql(
-        SELECT "Language", "Book", MAX("Chapter")
+    QSqlQuery query{
+        "PRAGMA temp_store = MEMORY;"}; // this is mandatory before using group
+                                        // by or order by. Call only once
+    query.exec(R"sql(
+        SELECT
+            MAX("Sort") AS "Sort",
+            MAX("Language") AS "Language",
+            "Book",
+            MAX("Chapter") AS "Chapter"
         FROM "bsb"
-        GROUP BY "Language", "Book";
-    )sql"};
+        GROUP BY "Book"
+        ORDER BY "Sort";
+    )sql");
+    if (!query.isValid())
+    {
+        // qDebug() << query.lastError();
+    }
     QString book;
     while (query.next())
     {
-        book = query.value(1).toString();
+        book = query.value(2).toString();
         books.emplace_back(book);
-        qDebug() << QString("books.emplace_back(%1)").arg(book);
-        if (query.value(0).toString() == "Hebrew")
+        // qDebug() << QString("books.emplace_back(%1)").arg(book);
+        if (query.value(1).toString() == "Hebrew")
         {
             ot_content.append(
                 QString("<h1 align=\"center\"><a href=\"%1\">%1</a></h1>")
@@ -200,7 +228,7 @@ void Loader::load_books(QString &ot_content, QString &nt_content,
                 QString("<h1 align=\"center\"><a href=\"%1\">%1</a></h1>")
                     .arg(book));
         }
-        chapters.push_back(query.value(2).toInt());
+        chapters.push_back(query.value(3).toInt());
     }
     // QThread::sleep(1);
     ever_emit_books_loaded = true;

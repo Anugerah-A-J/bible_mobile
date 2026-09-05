@@ -12,7 +12,7 @@ class NumpadWidget : public QWidget
 public:
     NumpadWidget();
 
-    void set_max_chapter(int);
+    static void set_max_chapter(int);
     void set_max_verse(int);
 
 signals:
@@ -38,10 +38,10 @@ private:
     QPixmap backspace_pixmap;
 
 public:
-    QString book;
+    inline static QString book{};
 
 private:
-    int max_chapter;
+    inline static int max_chapter{};
     int chapter;
     int verse;
     int max_verse;
@@ -50,6 +50,7 @@ private:
         chapter,
         verse
     } mode;
+    inline static NumpadWidget *instance{};
 };
 
 #endif

@@ -18,8 +18,6 @@ void BookWidget::load_ot(const QString &ot_content, const QString &nt_content,
 {
     load(ot_content, nt_content, books, chapters);
     setHtml(this->ot_content);
-    qDebug() << "this->ot_content = " << this->ot_content;
-    qDebug() << "ot_content = " << ot_content;
 }
 
 void BookWidget::load_nt(const QString &ot_content, const QString &nt_content,
@@ -28,8 +26,6 @@ void BookWidget::load_nt(const QString &ot_content, const QString &nt_content,
 {
     load(ot_content, nt_content, books, chapters);
     setHtml(this->nt_content);
-    qDebug() << "this->nt_content = " << this->nt_content;
-    qDebug() << "nt_content = " << nt_content;
 }
 
 const std::vector<QString> &BookWidget::get_books() { return books; }
@@ -37,11 +33,12 @@ const std::vector<QString> &BookWidget::get_books() { return books; }
 bool BookWidget::prev(QString &book, int &chapter)
 {
     auto it{std::find(books.begin(), books.end(), book)};
-    if (it == books.begin())
+    auto first_chapter{chapter == 1};
+    if (it == books.begin() && first_chapter)
     {
         return false;
     }
-    if (chapter == 1)
+    if (first_chapter)
     {
         --it;
         book    = *it;
@@ -58,11 +55,12 @@ bool BookWidget::prev(QString &book, int &chapter)
 bool BookWidget::next(QString &book, int &chapter)
 {
     auto it{std::find(books.begin(), books.end(), book)};
-    if (it == books.end() - 1)
+    auto last_chapter{chapter == chapters.at(it - books.begin())};
+    if (it == books.end() - 1 && last_chapter)
     {
         return false;
     }
-    if (chapter == chapters.at(it - books.begin()))
+    if (last_chapter)
     {
         ++it;
         book    = *it;

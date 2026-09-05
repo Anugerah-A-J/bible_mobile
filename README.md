@@ -19,13 +19,12 @@ weird bug: pressing back key at book widget triggers exit. This only happens whe
 [x] handle footnotes link
 [x] handle original word link
 [x] multithreading
-[-] prev and next button
-    [x] layouting
-    [ ] connecting
-        [ ] caching max chapter in BookWidget
-        [ ] integrate to VerseWidget navigation stack
-[ ] format footnotes link
-[ ] format original word link
+[x] prev and next button
+[x] Hebrews 11
+    D/default : "a: <a href=\"John/1/1–5\">John 1:1–5</a>"
+    D/default : "a: <a href=\"Genesis 4–9\">Genesis 4–9</a>"
+[x] update numpadwidget when stack overflows
+[ ] titlebar in bookwidget
 
 Implements current verse bar using anchorat. The problems are:
 1. Trigger skip when scrolling too fast
