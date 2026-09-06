@@ -40,7 +40,7 @@ private:
     RichTextButton next_button;
 
     std::vector<int> trigger_vscrollbar_value;
-    static constexpr auto max_history_count{3};
+    static constexpr auto max_history_count{9};
     std::vector<QString> books;
     std::vector<int> chapters;
     std::vector<QString> contents;

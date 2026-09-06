@@ -24,7 +24,8 @@ weird bug: pressing back key at book widget triggers exit. This only happens whe
     D/default : "a: <a href=\"John/1/1–5\">John 1:1–5</a>"
     D/default : "a: <a href=\"Genesis 4–9\">Genesis 4–9</a>"
 [x] update numpadwidget when stack overflows
-[ ] titlebar in bookwidget
+[x] titlebar in bookwidget
+[ ] solve edge to edge
 
 Implements current verse bar using anchorat. The problems are:
 1. Trigger skip when scrolling too fast

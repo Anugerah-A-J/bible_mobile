@@ -30,7 +30,7 @@ Bible::Bible() : loading_label{"<h1 align=\"center\">Loading...<h1>"}
     connect(&book_widget, &BookWidget::go_back,
             [this]() { setCurrentWidget(&home_widget); });
 
-    connect(&book_widget, &QTextBrowser::anchorClicked,
+    connect(&book_widget.text_browser, &QTextBrowser::anchorClicked,
             [this](const QUrl &book)
             {
                 // setCurrentWidget(&loading_label);

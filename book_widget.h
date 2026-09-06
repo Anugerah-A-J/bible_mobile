@@ -1,9 +1,11 @@
 #ifndef BOOK_WIDGET_H
 #define BOOK_WIDGET_H
 
+#include <QLabel>
 #include <QTextBrowser>
+#include <QVBoxLayout>
 
-class BookWidget : public QTextBrowser
+class BookWidget : public QWidget
 {
     Q_OBJECT
 public:
@@ -36,6 +38,13 @@ private:
               const std::vector<QString> &books,
               const std::vector<int> &chapters);
 
+    QVBoxLayout layout;
+    QLabel title_bar;
+
+public:
+    QTextBrowser text_browser;
+
+private:
     inline static std::vector<QString> books{};
     inline static std::vector<int> chapters{};
     inline static QString ot_content{};
