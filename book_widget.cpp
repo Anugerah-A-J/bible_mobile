@@ -10,6 +10,7 @@ BookWidget::BookWidget()
     text_browser.horizontalScrollBar()->setDisabled(true);
     QScroller::grabGesture(text_browser.viewport(),
                            QScroller::LeftMouseButtonGesture);
+    text_browser.setTextInteractionFlags(Qt::LinksAccessibleByMouse);
     text_browser.setOpenLinks(false);
 
     layout.addWidget(&title_bar);

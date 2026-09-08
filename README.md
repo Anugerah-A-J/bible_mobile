@@ -25,7 +25,7 @@ weird bug: pressing back key at book widget triggers exit. This only happens whe
     D/default : "a: <a href=\"Genesis 4–9\">Genesis 4–9</a>"
 [x] update numpadwidget when stack overflows
 [x] titlebar in bookwidget
-[ ] solve edge to edge
+[x] calibrate for edge to edge and make book widget text unselectable
 
 Implements current verse bar using anchorat. The problems are:
 1. Trigger skip when scrolling too fast
@@ -34,9 +34,32 @@ Implements current verse bar using anchorat. The problems are:
 Fail at populating the vector (always 0)
 
 ```cpp
-a = QString("<a href=\"%2\">%1</a>")
-                        .arg(a)
-                        .arg(a.replace(QRegularExpression(" +(\\d+):"),
-                                       "/\\1/"));
+#include <QMainWindow>
+#include <QWindow>
+#include <QMargins>
+#include <QWidget>
+
+class MainWindow : public QMainWindow {
+    Q_OBJECT
+public:
+    MainWindow(QWidget *parent = nullptr) : QMainWindow(parent) {
+        // Setup your UI elements and central widget here
+    }
+
+protected:
+    void showEvent(QShowEvent *event) override {
+        QMainWindow::showEvent(event);
+
+        if (QWindow *win = windowHandle()) {
+            // Apply initial safe area margins
+            centralWidget()->setContentsMargins(win->safeAreaMargins());
+
+            // Listen for changes (device rotation, virtual keyboard appearance, etc.)
+            connect(win, &QWindow::safeAreaMarginsChanged, this, [this](const QMargins &margins) {
+                centralWidget()->setContentsMargins(margins);
+            });
+        }
+    }
+};
 ```
 Genesis 2:24 for checking
