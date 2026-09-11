@@ -297,8 +297,7 @@ void VerseWidget::stack()
         chapters.erase(chapters.begin());
         contents.erase(contents.begin());
         vscrollbar_values.erase(vscrollbar_values.begin());
-        NumpadWidget::book = books.front();
-        NumpadWidget::set_max_chapter(BookWidget::chapter(books.front()));
+        NumpadWidget::set_book(books.front());
     }
     vscrollbar_values.emplace_back(text_browser.verticalScrollBar()->value());
 }

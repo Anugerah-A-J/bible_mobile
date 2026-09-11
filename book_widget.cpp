@@ -4,7 +4,7 @@
 #include <QScrollBar>
 #include <QScroller>
 
-BookWidget::BookWidget()
+BookWidget::BookWidget() : title_bar{"<h1 align=\"center\">Books</h1>"}
 {
     text_browser.verticalScrollBar()->setDisabled(true);
     text_browser.horizontalScrollBar()->setDisabled(true);
@@ -16,24 +16,27 @@ BookWidget::BookWidget()
     layout.addWidget(&title_bar);
     layout.addWidget(&text_browser);
     setLayout(&layout);
+
+    connect(&text_browser, &QTextBrowser::anchorClicked,
+            [this](const QUrl &book) { emit book_chosen(book.toString()); });
 }
 
-void BookWidget::load_ot(const QString &ot_content, const QString &nt_content,
-                         const std::vector<QString> &books,
-                         const std::vector<int> &chapters)
+void BookWidget::load(const QString &content, const std::vector<QString> &books,
+                      const std::vector<int> &chapters)
 {
-    load(ot_content, nt_content, books, chapters);
-    title_bar.setText("<h1 align=\"center\">Old Testament</h1>");
-    text_browser.setHtml(this->ot_content);
-}
-
-void BookWidget::load_nt(const QString &ot_content, const QString &nt_content,
-                         const std::vector<QString> &books,
-                         const std::vector<int> &chapters)
-{
-    load(ot_content, nt_content, books, chapters);
-    title_bar.setText("<h1 align=\"center\">New Testament</h1>");
-    text_browser.setHtml(this->nt_content);
+    if (!content.isEmpty())
+    {
+        this->content = content;
+    }
+    if (!books.empty())
+    {
+        this->books = books;
+    }
+    if (!chapters.empty())
+    {
+        this->chapters = chapters;
+    }
+    text_browser.setHtml(this->content);
 }
 
 const std::vector<QString> &BookWidget::get_books() { return books; }
@@ -95,27 +98,5 @@ void BookWidget::keyPressEvent(QKeyEvent *event)
     case Qt::Key_Back:
         emit go_back();
         break;
-    }
-}
-
-void BookWidget::load(const QString &ot_content, const QString &nt_content,
-                      const std::vector<QString> &books,
-                      const std::vector<int> &chapters)
-{
-    if (!ot_content.isEmpty())
-    {
-        this->ot_content = ot_content;
-    }
-    if (!nt_content.isEmpty())
-    {
-        this->nt_content = nt_content;
-    }
-    if (!books.empty())
-    {
-        this->books = books;
-    }
-    if (!chapters.empty())
-    {
-        this->chapters = chapters;
     }
 }

@@ -1,4 +1,5 @@
 #include "numpad_widget.h"
+#include "book_widget.h"
 
 #include <QKeyEvent>
 #include <QSqlQuery>
@@ -97,9 +98,10 @@ NumpadWidget::NumpadWidget()
     instance = this;
 }
 
-void NumpadWidget::set_max_chapter(int max_chapter)
+void NumpadWidget::set_book(const QString &book)
 {
-    NumpadWidget::max_chapter = max_chapter;
+    NumpadWidget::book = book;
+    max_chapter        = BookWidget::chapter(book);
     instance->prompt.setText(
         QString("<h1>%1 (1 to %2)</h1>").arg(book).arg(max_chapter));
 }

@@ -11,12 +11,8 @@ class BookWidget : public QWidget
 public:
     BookWidget();
 
-    void load_ot(const QString &ot_content, const QString &nt_content,
-                 const std::vector<QString> &books,
-                 const std::vector<int> &chapters);
-    void load_nt(const QString &ot_content, const QString &nt_content,
-                 const std::vector<QString> &books,
-                 const std::vector<int> &chapters);
+    void load(const QString &content, const std::vector<QString> &books,
+              const std::vector<int> &chapters);
 
     static const std::vector<QString> &get_books();
 
@@ -31,24 +27,19 @@ public:
 
 signals:
     void go_back();
+    void book_chosen(const QString &book);
 
 private:
     void keyPressEvent(QKeyEvent *event) override;
-    void load(const QString &ot_content, const QString &nt_content,
-              const std::vector<QString> &books,
-              const std::vector<int> &chapters);
 
     QVBoxLayout layout;
     QLabel title_bar;
 
-public:
     QTextBrowser text_browser;
 
-private:
     inline static std::vector<QString> books{};
     inline static std::vector<int> chapters{};
-    inline static QString ot_content{};
-    inline static QString nt_content{};
+    inline static QString content{};
 };
 
 #endif

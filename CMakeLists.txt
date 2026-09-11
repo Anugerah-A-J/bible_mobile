@@ -14,10 +14,11 @@ qt_add_executable(bible_mobile
     main.cpp
     bible.h bible.cpp
     rich_text_button.h rich_text_button.cpp
-    home_widget.h home_widget.cpp
     book_widget.h book_widget.cpp
     numpad_widget.h numpad_widget.cpp
+    chapter_widget.h chapter_widget.cpp
     verse_widget.h verse_widget.cpp
+    word_widget.h word_widget.cpp
     loader.h loader.cpp
 )
 

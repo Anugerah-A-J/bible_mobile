@@ -10,24 +10,54 @@
 
 Loader::Loader() : ever_init{false}, ever_emit_books_loaded{false} {}
 
-void Loader::load_ot()
+void Loader::load_books()
 {
-    QString ot{""};
-    QString nt{""};
+    QString content{""};
     std::vector<QString> books;
     std::vector<int> chapters;
-    load_books(ot, nt, books, chapters);
-    emit ot_loaded(ot, nt, books, chapters);
-}
-
-void Loader::load_nt()
-{
-    QString ot{""};
-    QString nt{""};
-    std::vector<QString> books;
-    std::vector<int> chapters;
-    load_books(ot, nt, books, chapters);
-    emit nt_loaded(ot, nt, books, chapters);
+    init();
+    if (ever_emit_books_loaded)
+    {
+        return;
+    }
+    QSqlQuery query{
+        "PRAGMA temp_store = MEMORY;"}; // this is mandatory before using group
+                                        // by or order by. Call only once
+    query.exec(R"sql(
+        SELECT
+            MAX("Sort") AS "Sort",
+            MAX("Language") AS "Language",
+            "Book",
+            MAX("Chapter") AS "Chapter"
+        FROM "bsb"
+        GROUP BY "Book"
+        ORDER BY "Sort";
+    )sql");
+    // if (!query.isValid())
+    // {
+    //     qDebug() << query.lastError();
+    // }
+    QString book;
+    auto line_inserted{false};
+    while (query.next())
+    {
+        book = query.value(2).toString();
+        books.emplace_back(book);
+        // qDebug() << QString("books.emplace_back(%1)").arg(book);
+        if (query.value(1).toString() == "Greek" && !line_inserted)
+        {
+            content.append("<hr>");
+            line_inserted = true;
+        }
+        content.append(
+            QString("<h1 align=\"center\"><a href=\"%1\">%1</a></h1>")
+                .arg(book));
+        chapters.push_back(query.value(3).toInt());
+    }
+    // QThread::sleep(1);
+    ever_emit_books_loaded = true;
+    emit books_loaded(content, books, chapters);
+    qDebug() << "Emit books loaded";
 }
 
 void Loader::finding_max_verse(const QString &book, int chapter)
@@ -183,53 +213,4 @@ QString Loader::to_footnote(const QString &raw_footnote) const
     }
     // qDebug() << QString("footnote: %1").arg(footnote);
     return footnote;
-}
-
-void Loader::load_books(QString &ot_content, QString &nt_content,
-                        std::vector<QString> &books, std::vector<int> &chapters)
-{
-    init();
-    if (ever_emit_books_loaded)
-    {
-        return;
-    }
-    QSqlQuery query{
-        "PRAGMA temp_store = MEMORY;"}; // this is mandatory before using group
-                                        // by or order by. Call only once
-    query.exec(R"sql(
-        SELECT
-            MAX("Sort") AS "Sort",
-            MAX("Language") AS "Language",
-            "Book",
-            MAX("Chapter") AS "Chapter"
-        FROM "bsb"
-        GROUP BY "Book"
-        ORDER BY "Sort";
-    )sql");
-    if (!query.isValid())
-    {
-        // qDebug() << query.lastError();
-    }
-    QString book;
-    while (query.next())
-    {
-        book = query.value(2).toString();
-        books.emplace_back(book);
-        // qDebug() << QString("books.emplace_back(%1)").arg(book);
-        if (query.value(1).toString() == "Hebrew")
-        {
-            ot_content.append(
-                QString("<h1 align=\"center\"><a href=\"%1\">%1</a></h1>")
-                    .arg(book));
-        }
-        else
-        {
-            nt_content.append(
-                QString("<h1 align=\"center\"><a href=\"%1\">%1</a></h1>")
-                    .arg(book));
-        }
-        chapters.push_back(query.value(3).toInt());
-    }
-    // QThread::sleep(1);
-    ever_emit_books_loaded = true;
 }

@@ -26,6 +26,14 @@ weird bug: pressing back key at book widget triggers exit. This only happens whe
 [x] update numpadwidget when stack overflows
 [x] titlebar in bookwidget
 [x] calibrate for edge to edge and make book widget text unselectable
+[ ] versewidget show in all english and then translationwidget show the translation table
+    [ ] erase
+        [
+        ]
+         . . .
+         vvv
+          -
+[ ] button to change book from versewidget
 
 Implements current verse bar using anchorat. The problems are:
 1. Trigger skip when scrolling too fast

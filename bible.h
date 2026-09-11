@@ -5,7 +5,6 @@
 #include <QThread>
 
 #include "book_widget.h"
-#include "home_widget.h"
 #include "loader.h"
 #include "numpad_widget.h"
 #include "verse_widget.h"
@@ -18,21 +17,19 @@ public:
 
 private:
     void keyPressEvent(QKeyEvent *event) override;
+    void showEvent(QShowEvent *event) override;
 
     void set_contents_margin();
     void show_loading_label();
 
-    void ot_loaded(const QString &ot_content, const QString &nt_content,
-                   const std::vector<QString> &books,
-                   const std::vector<int> &chapters);
-    void nt_loaded(const QString &ot_content, const QString &nt_content,
-                   const std::vector<QString> &books,
-                   const std::vector<int> &chapters);
+    void books_loaded(const QString &content, const std::vector<QString> &books,
+                      const std::vector<int> &chapters);
     void max_verse_found(int max_verse);
     void verses_loaded(const QString &book, int chapter, const QString &content,
                        int scroll_to_verse, int max_verse);
 
-    HomeWidget home_widget;
+    void exit();
+
     BookWidget book_widget;
     NumpadWidget numpad_widget;
     VerseWidget verse_widget;
