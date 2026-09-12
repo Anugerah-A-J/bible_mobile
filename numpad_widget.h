@@ -18,7 +18,7 @@ public:
 signals:
     void go_back();
     void goto_verse_mode(const QString &book, int chapter);
-    void go_next(const QString &book, int chapter, int verse, int max_verse);
+    void go_next(const QString &book, int chapter, int verse);
 
 private:
     void keyPressEvent(QKeyEvent *event) override;

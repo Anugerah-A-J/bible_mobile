@@ -71,112 +71,118 @@ void Loader::finding_max_verse(const QString &book, int chapter)
     emit max_verse_found(query.value(0).toInt());
 }
 
-void Loader::load_verses_1(const QString &book, int chapter,
-                           int scroll_to_verse, int max_verse)
+void Loader::load_chapter(const QString &book, int chapter)
 {
     QSqlQuery query{QString(R"sql(
-        SELECT "Book", "Chapter", "Verse", "Hdg", "Crossref", "Original", "Translit", "Parsing", "BSB", "footnotes"
+        SELECT "Verse", "Hdg", "Crossref", "BSB", "footnotes"
         FROM "bsb"
         WHERE "Book" = '%1' AND "Chapter" = '%2';
     )sql")
                         .arg(book)
                         .arg(chapter)};
 
-    QString content, prev_hdg;
+    QString content{"<table border=\"0\">"};
+    QString verse, prev_hdg;
     int prev_verse{0};
     while (query.next())
     {
-        auto hdg{query.value(3).toString().trimmed()};
+        auto hdg{query.value(1).toString().trimmed()};
         hdg.replace(QRegularExpression("<p class=\\|hdg\\|>(.*)"),
-                    "<h1 align=\"center\">\\1</h1>");
-        hdg.replace(QRegularExpression("<p class=\\|subhdg\\|>(.*)"),
-                    "<h2 align=\"center\">\\1</h2>");
+                    R"(
+                    <tr>
+                        <td colspan="2">
+                            <h1 align="center">
+                                <a name="hdg\1"></a>\1
+                            </h1>
+                        </td>
+                    </tr>
+                    )")
+            .replace(QRegularExpression("<p class=\\|subhdg\\|>(.*)"),
+                     R"(
+                    <tr>
+                        <td colspan="2">
+                            <h2 align="center">
+                                <a name="subhdg\1"></a>\1
+                            </h2>
+                        </td>
+                    </tr>
+                    )");
         if (hdg != prev_hdg)
         {
+            if (prev_verse != 0)
+            {
+                content.append("<tr></tr>");
+            }
             content.append(hdg);
             prev_hdg = hdg;
-            auto crossref{query.value(4).toString().trimmed().split(", ")};
-            for (auto &a : crossref)
+            auto crossref{query.value(2).toString().trimmed().split(", ")};
+            if (!crossref.front().isEmpty())
             {
-                if (a.contains(':'))
+                for (auto &a : crossref)
                 {
-                    a = QString("<a href=\"%2\">%1</a>")
-                            .arg(a)
-                            .arg(a.replace(QRegularExpression(" +(\\d+):"),
-                                           "/\\1/"));
+                    if (a.contains(':'))
+                    {
+                        a = QString("<a href=\"%2\">%1</a>")
+                                .arg(a)
+                                .arg(a.replace(QRegularExpression(" +(\\d+):"),
+                                               "/\\1/"));
+                    }
+                    else
+                    {
+                        a = QString("<a href=\"%2\">%1</a>")
+                                .arg(a)
+                                .arg(a.replace(QRegularExpression(" +(\\d+)"),
+                                               "/\\1"));
+                    }
+                    qDebug() << QString("a: %1").arg(a);
                 }
-                else
-                {
-                    a = QString("<a href=\"%2\">%1</a>")
-                            .arg(a)
-                            .arg(a.replace(QRegularExpression(" +(\\d+)"),
-                                           "/\\1"));
-                }
-                qDebug() << QString("a: %1").arg(a);
+                content.append(QString(R"(
+                    <tr>
+                        <td colspan="2">
+                            <p align="center" style="font-size:x-large">
+                                %1
+                            </p>
+                        </td>
+                    </tr>
+                )")
+                                   .arg(crossref.join(", ")));
             }
-            content.append(QString(R"(
-                <p align="center" style="font-size:x-large">
-                    %1
-                </p>
-            )")
-                               .arg(crossref.join(", ")));
+            content.append("<tr></tr>");
         }
-        auto verse{query.value(2).toInt()};
+        auto verse{query.value(0).toInt()};
         if (verse != prev_verse)
         {
+            if (prev_verse != 0)
+            {
+                content.append("</td></tr>");
+            }
             content.append(QString(R"(
-                <p align="center" style="font-size:xx-large">
-                    <a name="%1"></a>
-                    %1
-                </p>
+                <tr>
+                    <td width="0" style="white-space:nowrap">
+                        <a name="%3" style="font-size:large" href="translation/%1/%2/%3">
+                            %3</a>
+                    </td>
+                    <td align="justify">
             )")
+                               .arg(book)
+                               .arg(chapter)
                                .arg(verse));
             prev_verse = verse;
         }
         content.append(
             QString(R"(
-             <table>
-                <tr>
-                    <td align="left" width="50%">
-                        <a href="https://www.google.com/search?q=%1+mean" style="font-size:x-large; text-decoration:none">
-                            %1
-                        </a>
-                        <br>
-                        <span style="font-size:large; color:gray">
-                            %2<br>%3
-                        </span>
-                    </td>
-                    <td width="50%">
-                        <span style="font-size:x-large">
-                            %4
-                        </span>
-                        <br>
-                        <span style="font-size:large; color:gray">
-                            %5
-                        </span>
-                    </td>
-                </tr>
-            </table>
-        )")
-                .arg(query.value(5).toString().trimmed())
-                .arg(query.value(6).toString().trimmed())
-                .arg(query.value(7).toString().trimmed())
-                .arg(query.value(8).toString().trimmed())
-                .arg(to_footnote(query.value(9).toString().trimmed())));
+                <span style="font-size:x-large">
+                    %1
+                </span>
+                <span style="font-size:large; color:gray">
+                    %2
+                </span>
+            )")
+                .arg(query.value(3).toString().trimmed())
+                .arg(to_footnote(query.value(4).toString().trimmed())));
     }
-    emit verses_loaded(book, chapter, content, scroll_to_verse, max_verse);
-}
-
-void Loader::load_verses_2(const QString &book, int chapter,
-                           int scroll_to_verse)
-{
-    QSqlQuery query{QString(R"sql(
-        SELECT MAX("Verse") FROM "bsb" WHERE "Book" = '%1' AND "Chapter" = '%2';
-    )sql")
-                        .arg(book)
-                        .arg(chapter)};
-    query.next();
-    load_verses_1(book, chapter, scroll_to_verse, query.value(0).toInt());
+    content.append("</tr></table>");
+    emit chapter_loaded(content);
 }
 
 void Loader::init()
@@ -207,9 +213,10 @@ QString Loader::to_footnote(const QString &raw_footnote) const
     for (auto &book : BookWidget::get_books())
     {
         // qDebug() << QString("book: %1").arg(book);
-        footnote.replace(QRegularExpression(
-                             QString("(%1) +(\\d+):(\\d+)(–?\\d*)").arg(book)),
-                         "<a href=\"\\1/\\2/\\3\">\\1 \\2:\\3\\4</a>");
+        footnote.replace(
+            QRegularExpression(
+                QString("(%1) +(\\d+):(\\d+)(–?\\d*)").arg(book)),
+            "<a href=\"\\1/\\2/\\3\" style=\"color:gray\">\\1 \\2:\\3\\4</a>");
     }
     // qDebug() << QString("footnote: %1").arg(footnote);
     return footnote;

@@ -83,7 +83,7 @@ NumpadWidget::NumpadWidget()
                     input_text.clear();
                     input.setText(QString("<h1>%1</h1>").arg(input_text));
                     mode = Mode::chapter;
-                    emit go_next(book, chapter, verse, max_verse);
+                    emit go_next(book, chapter, verse);
                     break;
                 }
             });

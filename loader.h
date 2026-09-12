@@ -12,15 +12,14 @@ public:
 
     void load_books();
     void finding_max_verse(const QString &book, int chapter);
-    void load_verses_1(const QString &book, int chapter, int scroll_to_verse,
-                       int max_verse);
-    void load_verses_2(const QString &book, int chapter, int scroll_to_verse);
+    void load_chapter(const QString &book, int chapter);
+    void load_verse(const QString &book, int chapter, int verse);
 signals:
     void books_loaded(const QString &content, const std::vector<QString> &books,
                       const std::vector<int> &chapters);
     void max_verse_found(int max_verse);
-    void verses_loaded(const QString &book, int chapter, const QString &content,
-                       int scroll_to_verse, int max_verse);
+    void chapter_loaded(const QString &content);
+    void verse_loaded(const QString &content);
 
 private:
     void init();

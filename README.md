@@ -41,33 +41,102 @@ Implements current verse bar using anchorat. The problems are:
 
 Fail at populating the vector (always 0)
 
-```cpp
-#include <QMainWindow>
-#include <QWindow>
-#include <QMargins>
-#include <QWidget>
-
-class MainWindow : public QMainWindow {
-    Q_OBJECT
-public:
-    MainWindow(QWidget *parent = nullptr) : QMainWindow(parent) {
-        // Setup your UI elements and central widget here
-    }
-
-protected:
-    void showEvent(QShowEvent *event) override {
-        QMainWindow::showEvent(event);
-
-        if (QWindow *win = windowHandle()) {
-            // Apply initial safe area margins
-            centralWidget()->setContentsMargins(win->safeAreaMargins());
-
-            // Listen for changes (device rotation, virtual keyboard appearance, etc.)
-            connect(win, &QWindow::safeAreaMarginsChanged, this, [this](const QMargins &margins) {
-                centralWidget()->setContentsMargins(margins);
-            });
-        }
-    }
-};
-```
 Genesis 2:24 for checking
+
+```cpp
+void Loader::load_verses_1(const QString &book, int chapter,
+                           int scroll_to_verse, int max_verse)
+{
+    QSqlQuery query{QString(R"sql(
+        SELECT "Book", "Chapter", "Verse", "Hdg", "Crossref", "Original", "Translit", "Parsing", "BSB", "footnotes"
+        FROM "bsb"
+        WHERE "Book" = '%1' AND "Chapter" = '%2';
+    )sql")
+                        .arg(book)
+                        .arg(chapter)};
+
+    QString content, prev_hdg;
+    int prev_verse{0};
+    while (query.next())
+    {
+        auto hdg{query.value(3).toString().trimmed()};
+        hdg.replace(QRegularExpression("<p class=\\|hdg\\|>(.*)"),
+                    "<h1 align=\"center\">\\1</h1>");
+        hdg.replace(QRegularExpression("<p class=\\|subhdg\\|>(.*)"),
+                    "<h2 align=\"center\">\\1</h2>");
+        if (hdg != prev_hdg)
+        {
+            content.append(hdg);
+            prev_hdg = hdg;
+            auto crossref{query.value(4).toString().trimmed().split(", ")};
+            for (auto &a : crossref)
+            {
+                if (a.contains(':'))
+                {
+                    a = QString("<a href=\"%2\">%1</a>")
+                            .arg(a)
+                            .arg(a.replace(QRegularExpression(" +(\\d+):"),
+                                           "/\\1/"));
+                }
+                else
+                {
+                    a = QString("<a href=\"%2\">%1</a>")
+                            .arg(a)
+                            .arg(a.replace(QRegularExpression(" +(\\d+)"),
+                                           "/\\1"));
+                }
+                qDebug() << QString("a: %1").arg(a);
+            }
+            content.append(QString(R"(
+                <p align="center" style="font-size:x-large">
+                    %1
+                </p>
+            )")
+                               .arg(crossref.join(", ")));
+        }
+        auto verse{query.value(2).toInt()};
+        if (verse != prev_verse)
+        {
+            content.append(QString(R"(
+                <p align="center" style="font-size:xx-large">
+                    <a name="%1"></a>
+                    %1
+                </p>
+            )")
+                               .arg(verse));
+            prev_verse = verse;
+        }
+        content.append(
+            QString(R"(
+             <table>
+                <tr>
+                    <td align="left" width="50%">
+                        <a href="https://www.google.com/search?q=%1+mean" style="font-size:x-large; text-decoration:none">
+                            %1
+                        </a>
+                        <br>
+                        <span style="font-size:large; color:gray">
+                            %2<br>%3
+                        </span>
+                    </td>
+                    <td width="50%">
+                        <span style="font-size:x-large">
+                            %4
+                        </span>
+                        <br>
+                        <span style="font-size:large; color:gray">
+                            %5
+                        </span>
+                    </td>
+                </tr>
+            </table>
+        )")
+                .arg(query.value(5).toString().trimmed())
+                .arg(query.value(6).toString().trimmed())
+                .arg(query.value(7).toString().trimmed())
+                .arg(query.value(8).toString().trimmed())
+                .arg(to_footnote(query.value(9).toString().trimmed())));
+    }
+    emit verses_loaded(book, chapter, content, scroll_to_verse, max_verse);
+}
+```

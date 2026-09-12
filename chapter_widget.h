@@ -1,5 +1,5 @@
-#ifndef VERSE_WIDGET_H
-#define VERSE_WIDGET_H
+#ifndef CHAPTER_WIDGET_H
+#define CHAPTER_WIDGET_H
 
 #include "rich_text_button.h"
 
@@ -13,8 +13,9 @@ class ChapterWidget : public QWidget
 public:
     ChapterWidget();
 
-    void load(const QString &book, int chapter, const QString &content,
-              int scroll_to_verse, int max_verse);
+    void prepare_for_loading(const QString &book, int chapter,
+                             int scroll_to_verse);
+    void load(const QString &content);
 
 signals:
     void go_back();
@@ -22,29 +23,31 @@ signals:
 
 private:
     void keyPressEvent(QKeyEvent *event) override;
-    // void fill_trigger_vscrollbar_value();
-    // QRectF rect_for_position(QTextDocument *doc, int position) const;
-    // void showEvent(QShowEvent *event) override;
+    void fill_trigger_vscrollbar_value();
+    QRectF rect_for_position(QTextDocument *doc, int position) const;
+    void showEvent(QShowEvent *event) override;
     // void stack();
 
     QVBoxLayout layout;
-    QLabel book_and_chapter_label;
-    QLabel verse_label;
+
+    QHBoxLayout top_hbox_layout;
+    RichTextButton book_button;
+    RichTextButton chapter_button;
+
+    QLabel hdg_label;
+    std::vector<QString> hdg;
+    std::vector<int> hdg_vscrollbar_value;
+
     QTextBrowser text_browser;
 
-    QHBoxLayout hbox_layout;
+    QHBoxLayout bottom_hbox_layout;
     QPixmap prev_pixmap;
     QPixmap next_pixmap;
     RichTextButton prev_button;
     QLabel dummy;
     RichTextButton next_button;
 
-    // std::vector<int> trigger_vscrollbar_value;
-    // static constexpr auto max_history_count{9};
-    // std::vector<QString> books;
-    // std::vector<int> chapters;
-    // std::vector<QString> contents;
-    // std::vector<int> vscrollbar_values;
+    int scroll_to_verse;
 };
 
 #endif

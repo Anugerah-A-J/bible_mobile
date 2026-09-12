@@ -18,7 +18,7 @@ qt_add_executable(bible_mobile
     numpad_widget.h numpad_widget.cpp
     chapter_widget.h chapter_widget.cpp
     verse_widget.h verse_widget.cpp
-    word_widget.h word_widget.cpp
+    # word_widget.h word_widget.cpp
     loader.h loader.cpp
 )
 
