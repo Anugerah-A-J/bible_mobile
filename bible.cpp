@@ -51,6 +51,12 @@ Bible::Bible()
     connect(&loader, &Loader::chapter_loaded, this,
             &Bible::chapter_loaded); // use lambda as slot doesnt work here
 
+    connect(&chapter_widget, &ChapterWidget::choose_book,
+            [this]() { setCurrentWidget(&book_widget); });
+
+    connect(&chapter_widget, &ChapterWidget::choose_chapter,
+            [this]() { setCurrentWidget(&numpad_widget); });
+
     connect(&chapter_widget, &ChapterWidget::go_back, this, &Bible::exit);
 
     connect(&chapter_widget, &ChapterWidget::go_to, &loader,

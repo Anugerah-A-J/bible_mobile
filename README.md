@@ -33,7 +33,7 @@ weird bug: pressing back key at book widget triggers exit. This only happens whe
         . . .
         vvv
         -
-[ ] translationwidget show the translation table
+[ ] translation widget show the translation table
 [ ] button to change book from versewidget
 
 Implements current verse bar using anchorat. The problems are:

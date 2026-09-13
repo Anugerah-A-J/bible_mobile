@@ -94,6 +94,12 @@ ChapterWidget::ChapterWidget()
                 }
             });
 
+    connect(&book_button, &RichTextButton::clicked,
+            [this]() { emit choose_book(); });
+
+    connect(&chapter_button, &RichTextButton::clicked,
+            [this]() { emit choose_chapter(); });
+
     prev_button.setPixmap(prev_pixmap);
     connect(&prev_button, &RichTextButton::clicked,
             [this]()
