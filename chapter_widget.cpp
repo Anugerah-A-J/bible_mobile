@@ -71,12 +71,12 @@ ChapterWidget::ChapterWidget()
 
                     auto book{href_str_lst[0]};
                     auto chapter{href_str_lst[1]};
-                    chapter.replace(QRegularExpression("–.*"), "");
+                    chapter.remove(QRegularExpression("–.*"));
 
                     if (href_str_lst.size() == 3)
                     {
                         auto verse{href_str_lst[2]};
-                        verse.replace(QRegularExpression("–.*"), "");
+                        verse.remove(QRegularExpression("–.*"));
                         emit go_to(book, chapter.toInt(), verse.toInt());
                         qDebug() << QString("go_to(%1, %2, %3)")
                                         .arg(book)

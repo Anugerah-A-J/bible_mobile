@@ -162,24 +162,33 @@ void Loader::load_chapter(const QString &book, int chapter)
                         <a name="%3" style="font-size:large" href="translation/%1/%2/%3">
                             %3</a>
                     </td>
-                    <td align="justify">
+                    <td align="justify" style="font-size:x-large">
             )")
                                .arg(book)
                                .arg(chapter)
                                .arg(verse));
             prev_verse = verse;
         }
-        content.append(
-            QString(R"(
-                <span style="font-size:x-large">
-                    %1
-                </span>
-                <span style="font-size:large; color:gray">
-                    %2
-                </span>
-            )")
-                .arg(query.value(3).toString().trimmed())
-                .arg(to_footnote(query.value(4).toString().trimmed())));
+        auto word{query.value(3)
+                      .toString()
+                      .remove(QRegularExpression("(\\[|\\]|vvv|-|. . .|{|})"))
+                      .trimmed()};
+        if (!word.isEmpty())
+        {
+            content.append(word);
+            if (word.back() != u'—')
+            {
+                content.append(' ');
+            }
+        }
+        auto footnote{to_footnote(query.value(4).toString().trimmed())};
+        if (!footnote.isEmpty())
+        {
+            content.append(
+                QString(
+                    "<span style=\"font-size:large; color:gray\">%1</span> ")
+                    .arg(footnote));
+        }
     }
     content.append("</tr></table>");
     emit chapter_loaded(content);
