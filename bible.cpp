@@ -8,6 +8,10 @@ Bible::Bible()
     : loading_label{"<h1 align=\"center\">Loading...<h1>"},
       ever_set_contents_margin{false}
 {
+    titles.reserve(max_nav_stack_count);
+    contents.reserve(max_nav_stack_count);
+    vscrollbar_values.reserve(max_nav_stack_count);
+
     addWidget(&loading_label);
     addWidget(&book_widget);
     addWidget(&numpad_widget);
@@ -57,12 +61,17 @@ Bible::Bible()
     connect(&chapter_widget, &ChapterWidget::choose_chapter,
             [this]() { setCurrentWidget(&numpad_widget); });
 
-    connect(&chapter_widget, &ChapterWidget::go_back, this, &Bible::exit);
+    connect(&chapter_widget, &ChapterWidget::go_back, this,
+            &Bible::push_nav_stack_2);
 
     connect(&chapter_widget, &ChapterWidget::go_to, &loader,
             &Loader::load_chapter);
     connect(&chapter_widget, &ChapterWidget::go_to,
-            [this]() { setCurrentWidget(&loading_label); });
+            [this]()
+            {
+                setCurrentWidget(&loading_label);
+                push_nav_stack_2();
+            });
 
     connect(&loader_thread, &QThread::started, &loader, &Loader::load_books);
 
@@ -132,4 +141,49 @@ void Bible::exit()
         QCoreApplication::quit();
         break;
     }
+}
+
+void Bible::push_nav_stack_1(const QStringList &title, const QString &content)
+{
+    titles.emplace_back(title);
+    contents.emplace_back(content);
+}
+
+void Bible::pop_nav_stack(const NavStackElement &nav_stack_element)
+{
+    contents.pop_back();
+    titles.pop_back();
+    if (!vscrollbar_values.empty())
+    {
+        // book_and_chapter_label.setText(
+        //     QString("<h1 align=\"center\">%1 %2</h1>")
+        //         .arg(books.back())
+        //         .arg(chapters.back()));
+        // text_browser.setHtml(contents.back());
+        // text_browser.verticalScrollBar()->setValue(vscrollbar_values.back());
+        // fill_trigger_vscrollbar_value();
+        nav_stack_element.reload(titles.back(), contents.back(),
+                                 vscrollbar_values.back());
+        vscrollbar_values.pop_back();
+    }
+    else
+    {
+        exit();
+    }
+}
+
+void Bible::push_nav_stack_2(int vscrollbar_value)
+{
+    if (contents.size() == max_nav_stack_count)
+    {
+        // QMessageBox msg_box{this};
+        // msg_box.setText("Your history is full, back up!");
+        // msg_box.exec();
+        // return;
+        titles.erase(titles.begin());
+        contents.erase(contents.begin());
+        vscrollbar_values.erase(vscrollbar_values.begin());
+        NumpadWidget::set_book(titles.front().front());
+    }
+    vscrollbar_values.emplace_back(vscrollbar_value);
 }

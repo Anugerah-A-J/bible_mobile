@@ -39,6 +39,14 @@ private:
     Loader loader;
 
     bool ever_set_contents_margin;
+
+    static constexpr auto max_nav_stack_count{9};
+    std::vector<QStringList> titles;
+    std::vector<QString> contents;
+    std::vector<int> vscrollbar_values;
+    void push_nav_stack_1(const QStringList &title, const QString &content);
+    void pop_nav_stack(const NavStackElement &nav_stack_element);
+    void push_nav_stack_2(int vscrollbar_value);
 };
 
 #endif
