@@ -18,11 +18,6 @@ ChapterWidget::ChapterWidget()
           ":/icon/arrow_forward_24dp_CCCCCC_FILL0_wght400_GRAD0_opsz24.svg"},
       dummy{"<h1></h1>"}
 {
-    // books.reserve(max_history_count);
-    // chapters.reserve(max_history_count);
-    // contents.reserve(max_history_count);
-    // vscrollbar_values.reserve(max_history_count);
-
     text_browser.verticalScrollBar()->setDisabled(true);
     text_browser.horizontalScrollBar()->setDisabled(true);
     QScroller::grabGesture(text_browser.viewport(),
@@ -60,9 +55,14 @@ ChapterWidget::ChapterWidget()
             {
                 auto href_str{href.toString()};
                 qDebug() << QString("link clicked: %1").arg(href_str);
-                if (href_str.contains("google"))
+                if (href_str.contains("translation"))
                 {
-                    QDesktopServices::openUrl(href);
+                    // QDesktopServices::openUrl(href);
+                    auto href_str_lst{href_str.split("/")};
+                    auto book{href_str_lst[0]};
+                    auto chapter{href_str_lst[1].toInt()};
+                    auto verse{href_str_lst[2].toInt()};
+                    emit goto_verse(book, chapter, verse);
                 }
                 else
                 {
@@ -77,16 +77,16 @@ ChapterWidget::ChapterWidget()
                     {
                         auto verse{href_str_lst[2]};
                         verse.remove(QRegularExpression("–.*"));
-                        emit go_to(book, chapter.toInt(), verse.toInt());
-                        qDebug() << QString("go_to(%1, %2, %3)")
+                        emit goto_chapter(book, chapter.toInt(), verse.toInt());
+                        qDebug() << QString("goto_chapter(%1, %2, %3)")
                                         .arg(book)
                                         .arg(chapter)
                                         .arg(verse);
                     }
                     else
                     {
-                        emit go_to(book, chapter.toInt(), 1);
-                        qDebug() << QString("go_to(%1, %2, %3)")
+                        emit goto_chapter(book, chapter.toInt(), 1);
+                        qDebug() << QString("goto_chapter(%1, %2, %3)")
                                         .arg(book)
                                         .arg(chapter)
                                         .arg(1);
@@ -159,6 +159,30 @@ void ChapterWidget::load(const QString &content)
     hdg.clear();
     hdg_vscrollbar_value.clear();
     hdg_label.hide();
+}
+
+void ChapterWidget::reload(const QStringList &titles, const QString &content,
+                           int vscrollbar_value)
+{
+    book_button.setText(titles.front());
+    chapter_button.setText(titles.back());
+    text_browser.setHtml(content);
+    text_browser.verticalScrollBar()->setValue(vscrollbar_value);
+    hdg.clear();
+    hdg_vscrollbar_value.clear();
+    hdg_label.hide();
+}
+
+QStringList ChapterWidget::titles() const
+{
+    return {book_button.text(), chapter_button.text()};
+}
+
+QString ChapterWidget::content() const { return text_browser.toHtml(); }
+
+int ChapterWidget::vscrollbar_value() const
+{
+    return text_browser.verticalScrollBar()->value();
 }
 
 void ChapterWidget::keyPressEvent(QKeyEvent *event)

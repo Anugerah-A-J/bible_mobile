@@ -11,12 +11,13 @@ Bible::Bible()
     titles.reserve(max_nav_stack_count);
     contents.reserve(max_nav_stack_count);
     vscrollbar_values.reserve(max_nav_stack_count);
+    nav_stacked_widgets.reserve(max_nav_stack_count);
 
     addWidget(&loading_label);
     addWidget(&book_widget);
     addWidget(&numpad_widget);
     addWidget(&chapter_widget);
-    // addWidget(&verse_widget);
+    addWidget(&verse_widget);
 
     loader.moveToThread(&loader_thread);
 
@@ -62,16 +63,33 @@ Bible::Bible()
             [this]() { setCurrentWidget(&numpad_widget); });
 
     connect(&chapter_widget, &ChapterWidget::go_back, this,
-            &Bible::push_nav_stack_2);
+            &Bible::pop_nav_stack);
 
-    connect(&chapter_widget, &ChapterWidget::go_to, &loader,
+    connect(&chapter_widget, &ChapterWidget::goto_chapter, &loader,
             &Loader::load_chapter);
-    connect(&chapter_widget, &ChapterWidget::go_to,
-            [this]()
+    connect(&chapter_widget, &ChapterWidget::goto_chapter,
+            [this](const QString &book, int chapter, int scroll_to_verse)
             {
                 setCurrentWidget(&loading_label);
-                push_nav_stack_2();
+                push_nav_stack(chapter_widget);
+                chapter_widget.prepare_for_loading(book, chapter,
+                                                   scroll_to_verse);
             });
+
+    connect(&chapter_widget, &ChapterWidget::goto_verse, &loader,
+            &Loader::load_verse);
+    connect(&chapter_widget, &ChapterWidget::goto_verse,
+            [this](const QString &book, int chapter, int verse)
+            {
+                setCurrentWidget(&loading_label);
+                push_nav_stack(chapter_widget);
+                verse_widget.prepare_for_loading(book, chapter, verse);
+            });
+
+    connect(&loader, &Loader::verse_loaded, this,
+            &Bible::verse_loaded); // use lambda as slot doesnt work here
+
+    connect(&verse_widget, &VerseWidget::go_back, this, &Bible::pop_nav_stack);
 
     connect(&loader_thread, &QThread::started, &loader, &Loader::load_books);
 
@@ -129,6 +147,12 @@ void Bible::chapter_loaded(const QString &content)
     setCurrentWidget(&chapter_widget);
 }
 
+void Bible::verse_loaded(const QString &content)
+{
+    verse_widget.load(content);
+    setCurrentWidget(&verse_widget);
+}
+
 void Bible::exit()
 {
     QMessageBox msg_box{this};
@@ -143,36 +167,7 @@ void Bible::exit()
     }
 }
 
-void Bible::push_nav_stack_1(const QStringList &title, const QString &content)
-{
-    titles.emplace_back(title);
-    contents.emplace_back(content);
-}
-
-void Bible::pop_nav_stack(const NavStackElement &nav_stack_element)
-{
-    contents.pop_back();
-    titles.pop_back();
-    if (!vscrollbar_values.empty())
-    {
-        // book_and_chapter_label.setText(
-        //     QString("<h1 align=\"center\">%1 %2</h1>")
-        //         .arg(books.back())
-        //         .arg(chapters.back()));
-        // text_browser.setHtml(contents.back());
-        // text_browser.verticalScrollBar()->setValue(vscrollbar_values.back());
-        // fill_trigger_vscrollbar_value();
-        nav_stack_element.reload(titles.back(), contents.back(),
-                                 vscrollbar_values.back());
-        vscrollbar_values.pop_back();
-    }
-    else
-    {
-        exit();
-    }
-}
-
-void Bible::push_nav_stack_2(int vscrollbar_value)
+void Bible::push_nav_stack(NavStackedWidget &nav_stacked_widget)
 {
     if (contents.size() == max_nav_stack_count)
     {
@@ -183,7 +178,33 @@ void Bible::push_nav_stack_2(int vscrollbar_value)
         titles.erase(titles.begin());
         contents.erase(contents.begin());
         vscrollbar_values.erase(vscrollbar_values.begin());
-        NumpadWidget::set_book(titles.front().front());
+        nav_stacked_widgets.erase(nav_stacked_widgets.begin());
+        NumpadWidget::set_book(
+            titles.front()
+                .front()); // no problem because moving to numpad_widget only
+                           // possible when in chapter_widget
     }
-    vscrollbar_values.emplace_back(vscrollbar_value);
+    titles.emplace_back(nav_stacked_widget.titles());
+    contents.emplace_back(nav_stacked_widget.content());
+    vscrollbar_values.emplace_back(nav_stacked_widget.vscrollbar_value());
+    nav_stacked_widgets.emplace_back(&nav_stacked_widget);
+}
+
+void Bible::pop_nav_stack()
+{
+    if (!titles.empty() && !contents.empty() && !vscrollbar_values.empty() &&
+        !nav_stacked_widgets.empty())
+    {
+        nav_stacked_widgets.back()->reload(titles.back(), contents.back(),
+                                           vscrollbar_values.back());
+        setCurrentWidget(nav_stacked_widgets.back());
+        titles.pop_back();
+        contents.pop_back();
+        vscrollbar_values.pop_back();
+        nav_stacked_widgets.pop_back();
+    }
+    else
+    {
+        exit();
+    }
 }

@@ -194,6 +194,47 @@ void Loader::load_chapter(const QString &book, int chapter)
     emit chapter_loaded(content);
 }
 
+void Loader::load_verse(const QString &book, int chapter, int verse)
+{
+    QSqlQuery query{QString(R"sql(
+        SELECT "Original", "Translit", "Parsing", "BSB"
+        FROM "bsb"
+        WHERE "Book" = '%1' AND "Chapter" = %2 AND "Verse" = %3;
+    )sql")
+                        .arg(book)
+                        .arg(chapter)
+                        .arg(verse)};
+    QString content;
+    while (query.next())
+    {
+        content.append(QString(R"(
+             <table>
+                <tr>
+                    <td align="left" width="50%">
+                        <a href="" style="font-size:x-large; text-decoration:none">
+                            %1
+                        </a>
+                        <br>
+                        <span style="font-size:large; color:gray">
+                            %2<br>%3
+                        </span>
+                    </td>
+                    <td width="50%">
+                        <span style="font-size:x-large">
+                            %4
+                        </span>
+                    </td>
+                </tr>
+            </table>
+        )")
+                           .arg(query.value(0).toString().trimmed())
+                           .arg(query.value(1).toString().trimmed())
+                           .arg(query.value(2).toString().trimmed())
+                           .arg(query.value(3).toString().trimmed()));
+    }
+    emit verse_loaded(content);
+}
+
 void Loader::init()
 {
     if (ever_init)

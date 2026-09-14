@@ -26,13 +26,14 @@ private:
                       const std::vector<int> &chapters);
     void max_verse_found(int max_verse);
     void chapter_loaded(const QString &content);
+    void verse_loaded(const QString &content);
 
     void exit();
 
     BookWidget book_widget;
     NumpadWidget numpad_widget;
     ChapterWidget chapter_widget;
-    // VerseWidget verse_widget;
+    VerseWidget verse_widget;
     QLabel loading_label;
 
     QThread loader_thread;
@@ -44,9 +45,9 @@ private:
     std::vector<QStringList> titles;
     std::vector<QString> contents;
     std::vector<int> vscrollbar_values;
-    void push_nav_stack_1(const QStringList &title, const QString &content);
-    void pop_nav_stack(const NavStackElement &nav_stack_element);
-    void push_nav_stack_2(int vscrollbar_value);
+    std::vector<NavStackedWidget *> nav_stacked_widgets;
+    void push_nav_stack(NavStackedWidget &nav_stacked_widget);
+    void pop_nav_stack();
 };
 
 #endif

@@ -1,14 +1,14 @@
 #ifndef CHAPTER_WIDGET_H
 #define CHAPTER_WIDGET_H
 
-#include "nav_stack_element.h"
+#include "nav_stacked_widget.h"
 #include "rich_text_button.h"
 
 #include <QLabel>
 #include <QTextBrowser>
 #include <QVBoxLayout>
 
-class ChapterWidget : public QWidget, public NavStackElement
+class ChapterWidget : public NavStackedWidget
 {
     Q_OBJECT
 public:
@@ -17,12 +17,17 @@ public:
     void prepare_for_loading(const QString &book, int chapter,
                              int scroll_to_verse);
     void load(const QString &content);
+
     void reload(const QStringList &titles, const QString &content,
-                int vscrollbar_value) const override;
+                int vscrollbar_value) override;
+    QStringList titles() const override;
+    QString content() const override;
+    int vscrollbar_value() const override;
 
 signals:
     void go_back();
-    void go_to(const QString &book, int chapter, int verse);
+    void goto_chapter(const QString &book, int chapter, int scroll_to_verse);
+    void goto_verse(const QString &book, int chapter, int verse);
     void choose_book();
     void choose_chapter();
 
