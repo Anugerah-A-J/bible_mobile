@@ -59,9 +59,9 @@ ChapterWidget::ChapterWidget()
                 {
                     // QDesktopServices::openUrl(href);
                     auto href_str_lst{href_str.split("/")};
-                    auto book{href_str_lst[0]};
-                    auto chapter{href_str_lst[1].toInt()};
-                    auto verse{href_str_lst[2].toInt()};
+                    auto book{href_str_lst[1]};
+                    auto chapter{href_str_lst[2].toInt()};
+                    auto verse{href_str_lst[3].toInt()};
                     emit goto_verse(book, chapter, verse);
                 }
                 else

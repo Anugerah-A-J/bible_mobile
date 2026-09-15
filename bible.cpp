@@ -47,8 +47,8 @@ Bible::Bible()
     connect(&numpad_widget, &NumpadWidget::go_next, this,
             [this](const QString &book, int chapter, int verse)
             {
-                chapter_widget.prepare_for_loading(book, chapter, verse);
                 setCurrentWidget(&loading_label);
+                chapter_widget.prepare_for_loading(book, chapter, verse);
             });
     connect(&numpad_widget, &NumpadWidget::go_next, &loader,
             &Loader::load_chapter);

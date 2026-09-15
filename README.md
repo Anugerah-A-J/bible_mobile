@@ -33,8 +33,8 @@ weird bug: pressing back key at book widget triggers exit. This only happens whe
         . . .
         vvv
         -
-[ ] translation widget show the translation table
-[ ] button to change book from versewidget
+[x] translation widget show the translation table
+[ ] update db
 
 Implements current verse bar using anchorat. The problems are:
 1. Trigger skip when scrolling too fast
