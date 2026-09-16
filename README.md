@@ -34,6 +34,9 @@ weird bug: pressing back key at book widget triggers exit. This only happens whe
         vvv
         -
 [x] translation widget show the translation table
+[x] add strong number to bsb tsv
+[ ] create tbesh tsv
+[ ] create tbesg tsv
 [ ] update db
 
 Implements current verse bar using anchorat. The problems are:
