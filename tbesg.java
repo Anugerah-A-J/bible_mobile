@@ -1,41 +1,50 @@
-import java.io.IOException;
+// import java.io.IOException;
 
 void main() {
 
+    IO.println("Creating tbesg.tsv");
+
     var input = Path.of(
-            "STEPBible-Data-TyndaleData/TBESG - Translators Brief lexicon of Extended Strongs for Greek - STEPBible.org CC BY.txt");
+            "STEPBible-Data-TyndaleData\\TBESG - Translators Brief lexicon of Extended Strongs for Greek - STEPBible.org CC BY.txt");
 
     var output = Path.of("tbesg.tsv");
 
-    try (BufferedReader reader = Files.newBufferedReader(input);
-            Stream<String> lines = reader.lines();
-            BufferedWriter writer = Files.newBufferedWriter(output)) {
+    try (var reader = Files.newBufferedReader(input);
+            var writer = Files.newBufferedWriter(output)) {
 
-        var line_count = lines.count();
+        var input_size = Files.size(input);
+        var output_size = 0;
 
-        var header = "Strong\tGloss\tGreek\tTransliteration\tLanguage\tType\tGender\tExtra\tMeaning\n";
+        var header = "Strong\tGloss\tGreek\tTransliteration\tLanguage\tType\tGender\tExtra\tMeaning";
         writer.write(header);
+        writer.newLine();
 
-        var i = 0;
         var line = reader.readLine();
         var cols = line.split("\t");
         String[] morph;
         while (line != null) {
 
-            if (line.charAt(0) == 'G' && Character.isDigit(line.charAt(1))) {
+            output_size += line.getBytes().length;
+
+            if (line.length() > 1
+                    && line.charAt(0) == 'G'
+                    && Character.isDigit(line.charAt(1))) {
 
                 cols = line.split("\t");
 
-                writer.write(Integer.parseInt(cols[0].replace("G", "")));
+                writer.write(
+                        String.valueOf(
+                                Integer.parseInt(
+                                        cols[0].replace("G", ""))));
                 writer.write('\t');
 
-                writer.write(Integer.parseInt(cols[1]));
+                writer.write(cols[1]);
                 writer.write('\t');
 
-                writer.write(Integer.parseInt(cols[2]));
+                writer.write(cols[2]);
                 writer.write('\t');
 
-                writer.write(Integer.parseInt(cols[3]));
+                writer.write(cols[3]);
                 writer.write('\t');
 
                 morph = cols[4].split(":");
@@ -46,75 +55,62 @@ void main() {
                         .replace("N", "Name"));
                 writer.write('\t');
 
-                morph = morph[1].split("-");
-                /*
-                 * .replace("A","Adjective")
-                 * .replace("Adv","Adverb")
-                 * .replace("Art","Article")
-                 * .replace("Cond","Conditional")
-                 * .replace("Conj","Conjunction")
-                 * .replace("Cor","Correlative")
-                 * .replace("DemP","Demonstrative Pn")
-                 * .replace("ImpP","Impersonal Pn")
-                 * .replace("Intg","Interogative")
-                 * .replace("Intj","Interjection")
-                 * .replace("N","Noun")
-                 * .replace("Neg","Negative")
-                 * .replace("Part","Particle")
-                 * .replace("Prep","Preposition")
-                 * .replace("PerP","Personal Pn")
-                 * .replace("PosP","Possessive Pn")
-                 * .replace("RefP","Reflexive Pn")
-                 * .replace("RelP","Relative Pn")
-                 * .replace("V","Verb")
-                 */
-                writer.write(morph[0]
-                        .replace("A", "Adjective")
-                        .replace("Adv", "Adverb")
-                        .replace("Art", "Article")
-                        .replace("Cond", "Conditional")
-                        .replace("Conj", "Conjunction")
-                        .replace("Cor", "Correlative")
-                        .replace("DemP", "Demonstrative Pn")
-                        .replace("ImpP", "Impersonal Pn")
-                        .replace("Intg", "Interogative")
-                        .replace("Intj", "Interjection")
-                        .replace("N", "Noun")
-                        .replace("Neg", "Negative")
-                        .replace("Part", "Particle")
-                        .replace("Prep", "Preposition")
-                        .replace("PerP", "Personal Pn")
-                        .replace("PosP", "Possessive Pn")
-                        .replace("RefP", "Reflexive Pn")
-                        .replace("RelP", "Relative Pn")
-                        .replace("V", "Verb"));
-                writer.write('\t');
+                if (morph.length > 1) {
 
-                writer.write(morph[1]
-                        .replace("F", "Female")
-                        .replace("M", "Male")
-                        .replace("N", "Neuter")
-                        .replace("C", "Common"));
-                writer.write('\t');
+                    morph = morph[1].split("-");
+                    writer.write(morph[0]
+                            .replace("A", "Adjective")
+                            .replace("Adv", "Adverb")
+                            .replace("Art", "Article")
+                            .replace("Cond", "Conditional")
+                            .replace("Conj", "Conjunction")
+                            .replace("Cor", "Correlative")
+                            .replace("DemP", "Demonstrative Pn")
+                            .replace("ImpP", "Impersonal Pn")
+                            .replace("Intg", "Interogative")
+                            .replace("Intj", "Interjection")
+                            .replace("N", "Noun")
+                            .replace("Neg", "Negative")
+                            .replace("Part", "Particle")
+                            .replace("Prep", "Preposition")
+                            .replace("PerP", "Personal Pn")
+                            .replace("PosP", "Possessive Pn")
+                            .replace("RefP", "Reflexive Pn")
+                            .replace("RelP", "Relative Pn")
+                            .replace("V", "Verb"));
+                    writer.write('\t');
 
-                writer.write(morph[2]
-                        .replace("L", "Location")
-                        .replace("P", "Person")
-                        .replace("LG", "Gentilic")
-                        .replace("PG", "Gentilic")
-                        .replace("T", "Title"));
-                writer.write('\t');
+                    if (morph.length > 1) {
+
+                        writer.write(morph[1]
+                                .replace("F", "Female")
+                                .replace("M", "Male")
+                                .replace("N", "Neuter")
+                                .replace("C", "Common"));
+                        writer.write('\t');
+                    }
+
+                    if (morph.length > 2) {
+
+                        writer.write(morph[2]
+                                .replace("L", "Location")
+                                .replace("P", "Person")
+                                .replace("LG", "Gentilic")
+                                .replace("PG", "Gentilic")
+                                .replace("T", "Title"));
+                        writer.write('\t');
+                    }
+                }
 
                 writer.write(cols[5]
                         .replace("(AS)", "(Abbott Smith)")
                         .replace("(ML)", "(Middle Liddell)")
                         .replace("(MT)", "(Mounce's Teknia)"));
-                writer.write('\n');
+                writer.newLine();
 
-                IO.println("Progress: %i%\r".formatted(i * 100 / line_count));
+                IO.print("Progress: " + (output_size * 100 / input_size) + "%\r");
             }
 
-            i++;
             line = reader.readLine();
         }
 
@@ -122,5 +118,7 @@ void main() {
         // TODO Auto-generated catch block
         e.printStackTrace();
     }
-    IO.println("\nSuccess!");
+
+    IO.println("Progress: 100%");
+    IO.println("Success!");
 }
