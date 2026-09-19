@@ -1,5 +1,4 @@
 void main() {
-
     IO.println("Creating tbesh.tsv");
 
     var input = Path.of(
@@ -9,7 +8,6 @@ void main() {
 
     try (var reader = Files.newBufferedReader(input);
             var writer = Files.newBufferedWriter(output);) {
-
         var input_size = Files.size(input);
         var output_size = 0;
 
@@ -18,16 +16,14 @@ void main() {
         writer.newLine();
 
         var line = reader.readLine();
-        var cols = line.split("\t");
+        String[] cols;
         String[] morph;
         while (line != null) {
-
             output_size += line.getBytes().length;
 
             if (line.length() > 1
                     && line.charAt(0) == 'H'
                     && Character.isDigit(line.charAt(1))) {
-
                 cols = line.split("\t");
 
                 writer.write(
@@ -51,7 +47,6 @@ void main() {
                 writer.write('\t');
 
                 if (morph.length > 1) {
-
                     morph = morph[1].split("-");
                     writer.write(morph[0]
                             .replace("A", "Adjective")
@@ -76,7 +71,6 @@ void main() {
                     writer.write('\t');
 
                     if (morph.length > 1) {
-
                         writer.write(morph[1]
                                 .replace("F", "Female")
                                 .replace("M", "Male")
@@ -84,24 +78,30 @@ void main() {
                                 .replace("C", "Common")
                                 .replace("P", " Plural")
                                 .replace("S", " Singular"));
-                        writer.write('\t');
                     }
+                    writer.write('\t');
 
                     if (morph.length > 2) {
-
                         writer.write(morph[2]
                                 .replace("L", "Location")
                                 .replace("P", "Person")
                                 .replace("LG", "Gentilic")
                                 .replace("PG", "Gentilic")
                                 .replace("T", "Title"));
-                        writer.write('\t');
                     }
+                    writer.write('\t');
+                } else {
+                    writer.write("\t\t\t");
                 }
 
-                writer.write(cols[4]
-                        .replace("(CLBL)", "(J. Green's A Concise Lexicon of the Biblical Languages)")
-                        .replace("(TWOT)", "(Harris, Archer, & Waltke's Theological Wordbook of the Old Testament)"));
+                writer.write(cols[4]);
+                writer.write('\t');
+
+                writer.write(cols[5]
+                        .replace("(CLBL)",
+                                "(J. Green's A Concise Lexicon of the Biblical Languages)")
+                        .replace("(TWOT)",
+                                "(Harris, Archer, & Waltke's Theological Wordbook of the Old Testament)"));
                 writer.newLine();
 
                 IO.print("Progress: " + (output_size * 100 / input_size) + "%\r");
@@ -110,10 +110,10 @@ void main() {
             line = reader.readLine();
         }
 
+        IO.println("Progress: 100%");
+        IO.println("Success!");
+
     } catch (IOException e) {
         e.printStackTrace();
     }
-
-    IO.println("Progress: 100%");
-    IO.println("Success!");
 }

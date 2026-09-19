@@ -1,7 +1,4 @@
-// import java.io.IOException;
-
 void main() {
-
     IO.println("Creating tbesg.tsv");
 
     var input = Path.of(
@@ -11,7 +8,6 @@ void main() {
 
     try (var reader = Files.newBufferedReader(input);
             var writer = Files.newBufferedWriter(output)) {
-
         var input_size = Files.size(input);
         var output_size = 0;
 
@@ -20,16 +16,14 @@ void main() {
         writer.newLine();
 
         var line = reader.readLine();
-        var cols = line.split("\t");
+        String[] cols;
         String[] morph;
         while (line != null) {
-
             output_size += line.getBytes().length;
 
             if (line.length() > 1
                     && line.charAt(0) == 'G'
                     && Character.isDigit(line.charAt(1))) {
-
                 cols = line.split("\t");
 
                 writer.write(
@@ -56,7 +50,6 @@ void main() {
                 writer.write('\t');
 
                 if (morph.length > 1) {
-
                     morph = morph[1].split("-");
                     writer.write(morph[0]
                             .replace("A", "Adjective")
@@ -81,25 +74,25 @@ void main() {
                     writer.write('\t');
 
                     if (morph.length > 1) {
-
                         writer.write(morph[1]
                                 .replace("F", "Female")
                                 .replace("M", "Male")
                                 .replace("N", "Neuter")
                                 .replace("C", "Common"));
-                        writer.write('\t');
                     }
+                    writer.write('\t');
 
                     if (morph.length > 2) {
-
                         writer.write(morph[2]
                                 .replace("L", "Location")
                                 .replace("P", "Person")
                                 .replace("LG", "Gentilic")
                                 .replace("PG", "Gentilic")
                                 .replace("T", "Title"));
-                        writer.write('\t');
                     }
+                    writer.write('\t');
+                } else {
+                    writer.write("\t\t\t");
                 }
 
                 writer.write(cols[5]
@@ -114,11 +107,11 @@ void main() {
             line = reader.readLine();
         }
 
+        IO.println("Progress: 100%");
+        IO.println("Success!");
+
     } catch (IOException e) {
         // TODO Auto-generated catch block
         e.printStackTrace();
     }
-
-    IO.println("Progress: 100%");
-    IO.println("Success!");
 }
