@@ -1,14 +1,29 @@
 using System.Text;
 using System.Text.RegularExpressions;
 
-var bsb_tables = "bsb_tables.tsv"; // get from https://bereanbible.com/bsb_tables.tsv
-var bsb = "bsb.tsv";
+var input = "bsb_tables.tsv";//https://bereanbible.com/bsb_tables.tsv
+var output = "bsb.tsv";
 
-var file_size = new FileInfo(bsb_tables).Length;
-using StreamReader reader = new(bsb_tables, Encoding.Unicode);
-var separator = '\t';
-using StreamWriter writer = new(bsb);
+Console.WriteLine($"Creating {output}");
 
+var file_size = new FileInfo(input).Length;
+using StreamReader reader = new(input, Encoding.Unicode);
+using StreamWriter writer = new(output);
+
+string[] header = {
+    "Sort",
+    "Language",
+    "Book",
+    "Chapter",
+    "Verse",
+    "Hdg",
+    "Crossref",
+    "Str",
+    "Original",
+    "Translit",
+    "Parsing",
+    "BSB",
+    "footnotes"};
 int last_space_index;
 string[] chapter_verse;
 string book = "";
@@ -18,17 +33,17 @@ string verse = "";
 string hdg = "";
 string crossref = "";
 
-string? row;
+string? line;
 string[] cols;
-for (int i = 0; (row = reader.ReadLine()) != null; i++)
+for (int i = 0; (line = reader.ReadLine()) != null; i++)
 {
     if (i == 0)
     {
-        writer.WriteLine($"Sort{separator}Language{separator}Book{separator}Chapter{separator}Verse{separator}Hdg{separator}Crossref{separator}Str{separator}Original{separator}Translit{separator}Parsing{separator}BSB{separator}footnotes");
+        writer.WriteLine(string.Join("\t", header));
         continue;
     }
 
-    cols = row.Split(separator);
+    cols = line.Split('\t');
 
     if (cols[5] == "")
     {
@@ -36,7 +51,7 @@ for (int i = 0; (row = reader.ReadLine()) != null; i++)
         continue;
     }
 
-    writer.Write($"{i}{separator}{cols[4]}{separator}");//Sort & Language
+    writer.Write($"{i}\t{cols[4]}\t");//Sort & Language
 
     if (cols[12] != "")
     {
@@ -47,7 +62,7 @@ for (int i = 0; (row = reader.ReadLine()) != null; i++)
         chapter = chapter_verse[0];
         verse = chapter_verse[1];
     }
-    writer.Write($"{book}{separator}{chapter}{separator}{verse}{separator}");
+    writer.Write($"{book}\t{chapter}\t{verse}\t");
 
     if (cols[13] != "")
     {
@@ -55,23 +70,23 @@ for (int i = 0; (row = reader.ReadLine()) != null; i++)
         MatchCollection matches = Regex.Matches(cols[14], ">([^<]+)</a>");
         crossref = string.Join(", ", matches.Cast<Match>().Select(m => m.Groups[1].Value));
     }
-    writer.Write($"{hdg}{separator}{crossref}{separator}");
+    writer.Write($"{hdg}\t{crossref}\t");
 
     if (cols[4] == "Hebrew")
     {
-        writer.Write($"{cols[10]}{separator}");//Str
+        writer.Write($"{cols[10]}\t");//Str
     }
     else
     {
-        writer.Write($"{cols[11]}{separator}");//Str
+        writer.Write($"{cols[11]}\t");//Str
     }
-    writer.Write($"{cols[5]}{separator}");//Original
-    writer.Write($"{cols[7]}{separator}{cols[9]}{separator}");//Translit & Parsing
+    writer.Write($"{cols[5]}\t");//Original
+    writer.Write($"{cols[7]}\t{cols[9]}\t");//Translit & Parsing
 
     writer.Write($"{cols[17].Trim() +
                     cols[18].Trim() +
                     cols[19].Trim() +
-                    cols[20].Trim()}{separator}");//BSB
+                    cols[20].Trim()}\t");//BSB
 
     writer.WriteLine($"{cols[21]}");//footnotes
     Console.Write($"Progress: {100 * reader.BaseStream.Position / file_size}%\r");
