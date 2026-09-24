@@ -88,4 +88,4 @@ CMakeLists.txt.user*
 *.xlsx
 *.sql
 STEPBible-Data-TyndaleData
-bsb.java
+db
