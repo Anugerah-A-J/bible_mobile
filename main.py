@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 import re
 import sqlite3
+import sys
 
 
 def bsb():
@@ -23,12 +24,12 @@ def bsb():
             processed_size += len(line.encode("utf-16-le"))
 
             if i == 0:
+                i += 1
                 continue
 
             cols = line.split("\t")
 
             if cols[5] == "":
-                i -= 1
                 continue
 
             sort = i
@@ -67,7 +68,7 @@ def bsb():
             )
             footnotes = cols[21]
 
-            cur.execute(f"""INSERT INTO bsb VALUES(
+            sql = f"""INSERT INTO bsb VALUES(
     {sort},
     '{language}',
     '{book}',
@@ -80,9 +81,16 @@ def bsb():
     '{translit}',
     '{parsing}',
     '{bsb}',
-    '{footnotes}')""")
-            print(f"Progress: {100 * processed_size / input_size}%\r", end="")
+    '{footnotes}')"""
+            try:
+                cur.execute(sql)
+            except BaseException as e:
+                print(f"Exception Type: {type(e).__name__}")
+                print(f"Exception Message: {e}")
+                print(sql)
+                sys.exit()
             i += 1
+            print(f"Progress: {int(100 * processed_size / input_size)}%\r", end="")
     print("Progress: 100%")
     print("Success!")
     con.commit()
@@ -113,10 +121,10 @@ def tbesh():
                 .replace("N", "Name")
             )
 
-            type = gender = xtra = ""
+            typ = gender = xtra = ""
             if len(morph) > 1:
                 morph = morph[1].split("-")
-                type = (
+                typ = (
                     morph[0]
                     .replace("A", "Adjective")
                     .replace("Adv", "Adverb")
@@ -168,16 +176,16 @@ def tbesh():
                     "(Harris, Archer, & Waltke's Theological Wordbook of the Old Testament)",
                 )
             )
-            cur.execute(f"""INSERT INTO tbesh VALUES(
-    {strong},
-    '{heb}',
-    '{translit}',
-    '{lang}',
-    '{type}',
-    '{gender}',
-    '{xtra}',
-    '{gloss}',
-    '{meaning}')""")
+            params = (strong, heb, translit, lang, typ, gender, xtra, gloss, meaning)
+            try:
+                cur.execute(
+                    "INSERT INTO tbesh VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)", params
+                )
+            except BaseException as e:
+                print(f"Exception Type: {type(e).__name__}")
+                print(f"Exception Message: {e}")
+                print(params)
+                sys.exit()
     print("Success!")
     con.commit()
 
@@ -207,10 +215,10 @@ def tbesg():
                 .replace("G", "Greek")
                 .replace("N", "Name")
             )
-            type = gender = xtra = ""
+            typ = gender = xtra = ""
             if len(morph) > 1:
                 morph = morph[1].split("-")
-                type = (
+                typ = (
                     morph[0]
                     .replace("A", "Adjective")
                     .replace("Adv", "Adverb")
@@ -255,16 +263,16 @@ def tbesg():
                 .replace("(ML)", "(Middle Liddell)")
                 .replace("(MT)", "(Mounce's Teknia)")
             )
-            cur.execute(f"""INSERT INTO tbesh VALUES(
-    {strong},
-    '{gloss}',
-    '{greek}',
-    '{translit}',
-    '{lang}',
-    '{type}',
-    '{gender}',
-    '{xtra}',
-    '{meaning}')""")
+            params = (strong, gloss, greek, translit, lang, typ, gender, xtra, meaning)
+            try:
+                cur.execute(
+                    "INSERT INTO tbesg VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)", params
+                )
+            except BaseException as e:
+                print(f"Exception Type: {type(e).__name__}")
+                print(f"Exception Message: {e}")
+                print(params)
+                sys.exit()
     print("Success!")
     con.commit()
 
