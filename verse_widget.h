@@ -24,7 +24,7 @@ public:
 
 signals:
     void go_back();
-    void go_to(int strong_num);
+    void go_to(const QString &language, int strong);
 
 private:
     void keyPressEvent(QKeyEvent *event) override;
@@ -32,6 +32,7 @@ private:
     QVBoxLayout layout;
     QLabel title_bar;
     QTextBrowser text_browser;
+    QString current_content; // mandatory because text_browser.toHtml != content
 };
 
 #endif

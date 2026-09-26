@@ -3,7 +3,6 @@
 // #include "numpad_widget.h"
 
 #include <QAbstractTextDocumentLayout>
-#include <QDesktopServices>
 #include <QKeyEvent>
 #include <QRegularExpression>
 #include <QScrollBar>
@@ -19,43 +18,20 @@ VerseWidget::VerseWidget()
                            QScroller::LeftMouseButtonGesture);
     text_browser.setTextInteractionFlags(Qt::LinksAccessibleByMouse);
     text_browser.setOpenLinks(false);
-    // connect(&text_browser, &QTextBrowser::anchorClicked,
-    //         [this](const QUrl &href)
-    //         {
-    //             auto href_str{href.toString()};
-    //             qDebug() << QString("link clicked: %1").arg(href_str);
-    //             if (href_str.contains("google"))
-    //             {
-    //                 QDesktopServices::openUrl(href);
-    //             }
-    //             else
-    //             {
-    //                 auto href_str_lst{href_str.split("/")};
+    connect(&text_browser, &QTextBrowser::anchorClicked,
+            [this](const QUrl &href)
+            {
+                auto href_str{href.toString()};
+                auto href_str_lst{href_str.split("/")};
 
-    //                 auto book{href_str_lst[0]};
-    //                 auto chapter{href_str_lst[1]};
-    //                 chapter.remove(QRegularExpression("–.*"));
+                auto language{href_str_lst[0]};
+                auto strong{href_str_lst[1]};
 
-    //                 if (href_str_lst.size() == 3)
-    //                 {
-    //                     auto verse{href_str_lst[2]};
-    //                     verse.remove(QRegularExpression("–.*"));
-    //                     emit go_to(book, chapter.toInt(), verse.toInt());
-    //                     qDebug() << QString("go_to(%1, %2, %3)")
-    //                                     .arg(book)
-    //                                     .arg(chapter)
-    //                                     .arg(verse);
-    //                 }
-    //                 else
-    //                 {
-    //                     emit go_to(book, chapter.toInt(), 1);
-    //                     qDebug() << QString("go_to(%1, %2, %3)")
-    //                                     .arg(book)
-    //                                     .arg(chapter)
-    //                                     .arg(1);
-    //                 }
-    //             }
-    //         });
+                emit go_to(language, strong.toInt());
+                qDebug() << QString("VerseWidget::go_to(%1, %2)")
+                                .arg(language)
+                                .arg(strong);
+            });
     layout.addWidget(&title_bar);
     layout.addWidget(&text_browser);
     setLayout(&layout);
@@ -72,6 +48,7 @@ void VerseWidget::prepare_for_loading(const QString &book, int chapter,
 
 void VerseWidget::load(const QString &content)
 {
+    current_content = content;
     text_browser.setHtml(content);
 }
 
@@ -79,13 +56,14 @@ void VerseWidget::reload(const QStringList &titles, const QString &content,
                          int vscrollbar_value)
 {
     title_bar.setText(titles.front());
+    current_content = content;
     text_browser.setHtml(content);
     text_browser.verticalScrollBar()->setValue(vscrollbar_value);
 }
 
 QStringList VerseWidget::titles() const { return {title_bar.text()}; }
 
-QString VerseWidget::content() const { return text_browser.toHtml(); }
+QString VerseWidget::content() const { return current_content; }
 
 int VerseWidget::vscrollbar_value() const
 {

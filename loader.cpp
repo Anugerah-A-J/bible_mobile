@@ -197,7 +197,7 @@ void Loader::load_chapter(const QString &book, int chapter)
 void Loader::load_verse(const QString &book, int chapter, int verse)
 {
     QSqlQuery query{QString(R"sql(
-        SELECT "Original", "Translit", "Parsing", "BSB"
+        SELECT "Original", "Translit", "Parsing", "BSB", "Language", "Str"
         FROM "bsb"
         WHERE "Book" = '%1' AND "Chapter" = %2 AND "Verse" = %3;
     )sql")
@@ -211,7 +211,7 @@ void Loader::load_verse(const QString &book, int chapter, int verse)
              <table>
                 <tr>
                     <td align="left" width="50%">
-                        <a href="" style="font-size:x-large; text-decoration:none">
+                        <a href="%5/%6" style="font-size:x-large; text-decoration:none">
                             %1
                         </a>
                         <br>
@@ -230,9 +230,74 @@ void Loader::load_verse(const QString &book, int chapter, int verse)
                            .arg(query.value(0).toString().trimmed())
                            .arg(query.value(1).toString().trimmed())
                            .arg(query.value(2).toString().trimmed())
-                           .arg(query.value(3).toString().trimmed()));
+                           .arg(query.value(3).toString().trimmed())
+                           .arg(query.value(4).toString().trimmed())
+                           .arg(query.value(5).toString().trimmed()));
     }
     emit verse_loaded(content);
+}
+
+void Loader::load_word(const QString &language, int strong)
+{
+    auto greek{false};
+    auto table = (greek = language == "Greek") ? "tbesg" : "tbesh";
+    QSqlQuery query{QString(R"sql(
+        SELECT *
+        FROM "%1"
+        WHERE "Strong" = %2;
+    )sql")
+                        .arg(table)
+                        .arg(strong)};
+    QString content;
+    QString original;
+    QString translit;
+    QString lang;
+    QString type;
+    QString gender;
+    QString extra;
+    QString gloss;
+    QString meaning;
+    while (query.next())
+    {
+        if (greek)
+        {
+            original = query.value(2).toString().trimmed();
+            translit = query.value(3).toString().trimmed();
+            lang     = query.value(4).toString().trimmed();
+            type     = query.value(5).toString().trimmed();
+            gender   = query.value(6).toString().trimmed();
+            extra    = query.value(7).toString().trimmed();
+            gloss    = query.value(1).toString().trimmed();
+            meaning  = query.value(8).toString().trimmed();
+        }
+        else
+        {
+            original = query.value(1).toString().trimmed();
+            translit = query.value(2).toString().trimmed();
+            lang     = query.value(3).toString().trimmed();
+            type     = query.value(4).toString().trimmed();
+            gender   = query.value(5).toString().trimmed();
+            extra    = query.value(6).toString().trimmed();
+            gloss    = query.value(7).toString().trimmed();
+            meaning  = query.value(8).toString().trimmed();
+        }
+        content.append(QString(R"(
+            <h1 align="center">%1</h1>
+            <h2 align="center" style="color:gray">%2</h2>
+            <p align="center" style="font-size:x-large; color:gray">%3:%4-%5-%6</p>
+            <h2 align="center">%7</h2>
+            <p align="justify" style="font-size:x-large">%8</p>
+        )")
+                           .arg(original)
+                           .arg(translit)
+                           .arg(lang)
+                           .arg(type)
+                           .arg(gender)
+                           .arg(extra)
+                           .arg(gloss)
+                           .arg(meaning));
+    }
+    emit word_loaded(content);
 }
 
 void Loader::init()

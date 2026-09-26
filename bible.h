@@ -9,6 +9,7 @@
 #include "loader.h"
 #include "numpad_widget.h"
 #include "verse_widget.h"
+#include "word_widget.h"
 
 class Bible : public QStackedWidget
 {
@@ -27,6 +28,7 @@ private:
     void max_verse_found(int max_verse);
     void chapter_loaded(const QString &content);
     void verse_loaded(const QString &content);
+    void word_loaded(const QString &content);
 
     void exit();
 
@@ -34,6 +36,7 @@ private:
     NumpadWidget numpad_widget;
     ChapterWidget chapter_widget;
     VerseWidget verse_widget;
+    WordWidget word_widget;
     QLabel loading_label;
 
     QThread loader_thread;

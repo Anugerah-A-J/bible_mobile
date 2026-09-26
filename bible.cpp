@@ -18,6 +18,7 @@ Bible::Bible()
     addWidget(&numpad_widget);
     addWidget(&chapter_widget);
     addWidget(&verse_widget);
+    addWidget(&word_widget);
 
     loader.moveToThread(&loader_thread);
 
@@ -91,6 +92,20 @@ Bible::Bible()
 
     connect(&verse_widget, &VerseWidget::go_back, this, &Bible::pop_nav_stack);
 
+    connect(&verse_widget, &VerseWidget::go_to, &loader, &Loader::load_word);
+    connect(&verse_widget, &VerseWidget::go_to,
+            [this](const QString &language, int strong)
+            {
+                setCurrentWidget(&loading_label);
+                push_nav_stack(verse_widget);
+                word_widget.prepare_for_loading(strong);
+            });
+
+    connect(&loader, &Loader::word_loaded, this,
+            &Bible::word_loaded); // use lambda as slot doesnt work here
+
+    connect(&word_widget, &WordWidget::go_back, this, &Bible::pop_nav_stack);
+
     connect(&loader_thread, &QThread::started, &loader, &Loader::load_books);
 
     loader_thread.start();
@@ -151,6 +166,12 @@ void Bible::verse_loaded(const QString &content)
 {
     verse_widget.load(content);
     setCurrentWidget(&verse_widget);
+}
+
+void Bible::word_loaded(const QString &content)
+{
+    word_widget.load(content);
+    setCurrentWidget(&word_widget);
 }
 
 void Bible::exit()
