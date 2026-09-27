@@ -42,8 +42,8 @@ weird bug: pressing back key at book widget triggers exit. This only happens whe
 [x] create tbesh tsv
 [x] create tbesg tsv
 [x] update db
-[ ] cache qtextdocument not the html
-[ ] format meaning using list
+[x] format tbesh meaning using list
+[ ] format tbesg meaning using list
 [ ] tbesg meaning link to verse
 
 Implements current verse bar using anchorat. The problems are:

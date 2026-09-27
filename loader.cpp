@@ -256,6 +256,9 @@ void Loader::load_word(const QString &language, int strong)
     QString gender;
     QString extra;
     QString gloss;
+    QStringList meaning_lst;
+    QRegularExpression re;
+    QRegularExpressionMatch re_match;
     QString meaning;
     while (query.next())
     {
@@ -272,15 +275,47 @@ void Loader::load_word(const QString &language, int strong)
         }
         else
         {
-            original = query.value(1).toString().trimmed();
-            translit = query.value(2).toString().trimmed();
-            lang     = query.value(3).toString().trimmed();
-            type     = query.value(4).toString().trimmed();
-            gender   = query.value(5).toString().trimmed();
-            extra    = query.value(6).toString().trimmed();
-            gloss    = query.value(7).toString().trimmed();
-            meaning  = query.value(8).toString().trimmed();
+            original    = query.value(1).toString().trimmed();
+            translit    = query.value(2).toString().trimmed();
+            lang        = query.value(3).toString().trimmed();
+            type        = query.value(4).toString().trimmed();
+            gender      = query.value(5).toString().trimmed();
+            extra       = query.value(6).toString().trimmed();
+            gloss       = query.value(7).toString().trimmed();
+            meaning_lst = query.value(8).toString().split(
+                "<br>", Qt::SkipEmptyParts, Qt::CaseInsensitive);
+            re.setPattern("([0-9a-zA-Z]+)\\)\\s*(.*)\\s*");
+            auto prev_prefix_len{0};
+            auto curr_prefix_len{0};
+            meaning.clear();
+            for (const auto &a : meaning_lst)
+            {
+                re_match = re.match(a);
+                if (re_match.hasMatch())
+                {
+                    curr_prefix_len = re_match.captured(1).length();
+                    if (prev_prefix_len < curr_prefix_len)
+                    {
+                        if (curr_prefix_len % 2)
+                        {
+                            meaning.append("<ol>");
+                        }
+                        else
+                        {
+                            meaning.append("<ol type=\"a\">");
+                        }
+                    }
+                    if (prev_prefix_len > curr_prefix_len)
+                    {
+                        meaning.append("</ol>");
+                    }
+                    prev_prefix_len = curr_prefix_len;
+                    meaning.append(QString("<li>%1</li>")
+                                       .arg(re_match.captured(2).trimmed()));
+                }
+            }
         }
+        meaning.append("</ol>");
         content.append(QString(R"(
             <h1 align="center">%1</h1>
             <h2 align="center" style="color:gray">%2</h2>
