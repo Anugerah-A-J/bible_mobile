@@ -257,21 +257,76 @@ void Loader::load_word(const QString &language, int strong)
     QString extra;
     QString gloss;
     QStringList meaning_lst;
-    QRegularExpression re;
     QRegularExpressionMatch re_match;
     QString meaning;
     while (query.next())
     {
         if (greek)
         {
-            original = query.value(2).toString().trimmed();
-            translit = query.value(3).toString().trimmed();
-            lang     = query.value(4).toString().trimmed();
-            type     = query.value(5).toString().trimmed();
-            gender   = query.value(6).toString().trimmed();
-            extra    = query.value(7).toString().trimmed();
-            gloss    = query.value(1).toString().trimmed();
-            meaning  = query.value(8).toString().trimmed();
+            original    = query.value(2).toString().trimmed();
+            translit    = query.value(3).toString().trimmed();
+            lang        = query.value(4).toString().trimmed();
+            type        = query.value(5).toString().trimmed();
+            gender      = query.value(6).toString().trimmed();
+            extra       = query.value(7).toString().trimmed();
+            gloss       = query.value(1).toString().trimmed();
+            meaning_lst = query.value(8).toString().split(
+                QRegularExpression("(<br>|<BR />)"), Qt::SkipEmptyParts);
+            std::array res{
+                QRegularExpression("(__\\d\\.(?:\\s*\\d\\.)?)(.*)"),
+                QRegularExpression("(__\\([a-gw](?:\\) \\(a|ith)\\))(.*)"),
+                QRegularExpression("(__I+\\.)(.*)"),
+                QRegularExpression("(__\\(i+\\))(.*)"),
+            };
+            const QRegularExpression *prev_prev_re;
+            const QRegularExpression *prev_re;
+            const QRegularExpression *curr_re;
+            meaning.clear();
+            for (const auto &a : meaning_lst)
+            {
+                curr_re = nullptr;
+                for (const auto &re : res)
+                {
+                    re_match = re.match(a);
+                    if (re_match.hasMatch())
+                    {
+                        curr_re = &re;
+                        break;
+                    }
+                }
+                if (curr_re)
+                {
+                    if (curr_re != prev_re)
+                    {
+                        if (curr_re != prev_prev_re)
+                        {
+                            switch (curr_re - &res.at(0))
+                            {
+                            case 0:
+                                meaning.append("<ol>");
+                                break;
+                            case 1:
+                                meaning.append("<ol type=\"a\">");
+                                break;
+                            case 2:
+                                meaning.append("<ol type=\"I\">");
+                                break;
+                            case 3:
+                                meaning.append("<ol type=\"i\">");
+                                break;
+                            }
+                        }
+                        else
+                        {
+                            meaning.append("</ol>");
+                        }
+                    }
+                    meaning.append(QString("<li>%1</li>")
+                                       .arg(re_match.captured(2).trimmed()));
+                    prev_prev_re = prev_re;
+                    prev_re      = curr_re;
+                }
+            }
         }
         else
         {
@@ -284,7 +339,7 @@ void Loader::load_word(const QString &language, int strong)
             gloss       = query.value(7).toString().trimmed();
             meaning_lst = query.value(8).toString().split(
                 "<br>", Qt::SkipEmptyParts, Qt::CaseInsensitive);
-            re.setPattern("([0-9a-zA-Z]+)\\)\\s*(.*)\\s*");
+            QRegularExpression re{"([0-9a-zA-Z]+)\\)(.*)"};
             auto prev_prefix_len{0};
             auto curr_prefix_len{0};
             meaning.clear();

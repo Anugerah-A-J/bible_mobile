@@ -44,6 +44,16 @@ weird bug: pressing back key at book widget triggers exit. This only happens whe
 [x] update db
 [x] format tbesh meaning using list
 [ ] format tbesg meaning using list
+    [x] `(<br>|<BR />)`
+    [-] `__1\.\s1\.` __1. 1. -> 1.
+    [-] `__[0-9]\.\s*[0-9]\.`
+    [-] `__[0-9]\.`
+    [-] __(a) (a) -> a.
+    [-] `__\([a-g]\)`
+    [-] __(with) -> x.
+    [-] `__I+.`
+    [-] `__\(i+\)`
+    [ ] `(?<!_)_(?!_)` Act_2:19
 [ ] tbesg meaning link to verse
 
 Implements current verse bar using anchorat. The problems are:
