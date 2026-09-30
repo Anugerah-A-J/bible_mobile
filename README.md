@@ -45,14 +45,17 @@ weird bug: pressing back key at book widget triggers exit. This only happens whe
 [x] format tbesh meaning using list
 [ ] format tbesg meaning using list
     [x] `(<br>|<BR />)`
-    [-] `__1\.\s1\.` __1. 1. -> 1.
-    [-] `__[0-9]\.\s*[0-9]\.`
-    [-] `__[0-9]\.`
-    [-] __(a) (a) -> a.
-    [-] `__\([a-g]\)`
-    [-] __(with) -> x.
-    [-] `__I+.`
-    [-] `__\(i+\)`
+    [x] `__1\.\s1\.` __1. 1. -> 1.
+    [x] `__[0-9]\.\s*[0-9]\.`
+    [x] `__[0-9]\.`
+    [x] __(a) (a) -> a.
+    [x] `__\([a-g]\)`
+    [x] __(with) -> x.
+    [x] `__I+.` max __VI
+    [x] `__\(i+\)`
+    [ ] dont justify cause its ugly at deep nested list item
+    [ ] show original at title bar
+    [ ] sticky scroll?
     [ ] `(?<!_)_(?!_)` Act_2:19
 [ ] tbesg meaning link to verse
 

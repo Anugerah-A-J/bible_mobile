@@ -261,6 +261,7 @@ void Loader::load_word(const QString &language, int strong)
     QString meaning;
     while (query.next())
     {
+        meaning.clear();
         if (greek)
         {
             original    = query.value(2).toString().trimmed();
@@ -273,17 +274,19 @@ void Loader::load_word(const QString &language, int strong)
             meaning_lst = query.value(8).toString().split(
                 QRegularExpression("(<br>|<BR />)"), Qt::SkipEmptyParts);
             std::array res{
-                QRegularExpression("(__\\d\\.(?:\\s*\\d\\.)?)(.*)"),
-                QRegularExpression("(__\\([a-gw](?:\\) \\(a|ith)\\))(.*)"),
-                QRegularExpression("(__I+\\.)(.*)"),
-                QRegularExpression("(__\\(i+\\))(.*)"),
+                QRegularExpression(R"((__\d\.(?:\s*\d\.)?)(.*))"),
+                QRegularExpression(R"((__\([a-gw](?:\) \((?:a|ith))?\))(.*))"),
+                QRegularExpression(R"((__(?:I{1,3}|IV|VI?)\.)(.*))"),
+                QRegularExpression(R"((__\(i+\))(.*))"),
             };
-            const QRegularExpression *prev_prev_re;
-            const QRegularExpression *prev_re;
-            const QRegularExpression *curr_re;
-            meaning.clear();
+            std::vector<const QRegularExpression *> parent_re{nullptr};
+            // if these twos aren't initialized to nullptr, ol can be not
+            // appended to meaning even with identical meaning_lst
+            const QRegularExpression *prev_re{nullptr};
+            const QRegularExpression *curr_re{nullptr};
             for (const auto &a : meaning_lst)
             {
+                qDebug() << a;
                 curr_re = nullptr;
                 for (const auto &re : res)
                 {
@@ -298,33 +301,46 @@ void Loader::load_word(const QString &language, int strong)
                 {
                     if (curr_re != prev_re)
                     {
-                        if (curr_re != prev_prev_re)
+                        if (curr_re != parent_re.back())
                         {
                             switch (curr_re - &res.at(0))
                             {
                             case 0:
                                 meaning.append("<ol>");
+                                qDebug() << "<ol>";
                                 break;
                             case 1:
                                 meaning.append("<ol type=\"a\">");
+                                qDebug() << "<ol type=\"a\">";
                                 break;
                             case 2:
                                 meaning.append("<ol type=\"I\">");
+                                qDebug() << "<ol type=\"I\">";
                                 break;
                             case 3:
                                 meaning.append("<ol type=\"i\">");
+                                qDebug() << "<ol type=\"i\">";
                                 break;
                             }
+                            parent_re.push_back(prev_re);
                         }
                         else
                         {
                             meaning.append("</ol>");
+                            qDebug() << "</ol>";
+                            parent_re.pop_back();
                         }
                     }
                     meaning.append(QString("<li>%1</li>")
                                        .arg(re_match.captured(2).trimmed()));
-                    prev_prev_re = prev_re;
-                    prev_re      = curr_re;
+                    qDebug() << QString("<li>%1</li>")
+                                    .arg(re_match.captured(2).trimmed());
+                    prev_re = curr_re;
+                }
+                else
+                {
+                    meaning.append(a.trimmed());
+                    qDebug() << a.trimmed();
                 }
             }
         }
@@ -342,7 +358,6 @@ void Loader::load_word(const QString &language, int strong)
             QRegularExpression re{"([0-9a-zA-Z]+)\\)(.*)"};
             auto prev_prefix_len{0};
             auto curr_prefix_len{0};
-            meaning.clear();
             for (const auto &a : meaning_lst)
             {
                 re_match = re.match(a);
@@ -367,6 +382,10 @@ void Loader::load_word(const QString &language, int strong)
                     prev_prefix_len = curr_prefix_len;
                     meaning.append(QString("<li>%1</li>")
                                        .arg(re_match.captured(2).trimmed()));
+                }
+                else
+                {
+                    meaning.append(a.trimmed());
                 }
             }
         }
