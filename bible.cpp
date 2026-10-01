@@ -9,7 +9,7 @@ Bible::Bible()
       ever_set_contents_margin{false}
 {
     titles.reserve(max_nav_stack_count);
-    contents.reserve(max_nav_stack_count);
+    htmls.reserve(max_nav_stack_count);
     vscrollbar_values.reserve(max_nav_stack_count);
     nav_stacked_widgets.reserve(max_nav_stack_count);
 
@@ -98,7 +98,6 @@ Bible::Bible()
             {
                 setCurrentWidget(&loading_label);
                 push_nav_stack(verse_widget);
-                word_widget.prepare_for_loading(strong);
             });
 
     connect(&loader, &Loader::word_loaded, this,
@@ -142,11 +141,10 @@ void Bible::set_contents_margin()
     ever_set_contents_margin = true;
 }
 
-void Bible::books_loaded(const QString &content,
-                         const std::vector<QString> &books,
+void Bible::books_loaded(const QString &html, const std::vector<QString> &books,
                          const std::vector<int> &chapters)
 {
-    book_widget.load(content, books, chapters);
+    book_widget.load(html, books, chapters);
     setCurrentWidget(&book_widget);
 }
 
@@ -156,21 +154,21 @@ void Bible::max_verse_found(int max_verse)
     setCurrentWidget(&numpad_widget);
 }
 
-void Bible::chapter_loaded(const QString &content)
+void Bible::chapter_loaded(const QString &html)
 {
-    chapter_widget.load(content);
+    chapter_widget.load(html);
     setCurrentWidget(&chapter_widget);
 }
 
-void Bible::verse_loaded(const QString &content)
+void Bible::verse_loaded(const QString &html)
 {
-    verse_widget.load(content);
+    verse_widget.load(html);
     setCurrentWidget(&verse_widget);
 }
 
-void Bible::word_loaded(const QString &content)
+void Bible::word_loaded(const QString &title, const QString &html)
 {
-    word_widget.load(content);
+    word_widget.load(title, html);
     setCurrentWidget(&word_widget);
 }
 
@@ -190,14 +188,14 @@ void Bible::exit()
 
 void Bible::push_nav_stack(NavStackedWidget &nav_stacked_widget)
 {
-    if (contents.size() == max_nav_stack_count)
+    if (htmls.size() == max_nav_stack_count)
     {
         // QMessageBox msg_box{this};
         // msg_box.setText("Your history is full, back up!");
         // msg_box.exec();
         // return;
         titles.erase(titles.begin());
-        contents.erase(contents.begin());
+        htmls.erase(htmls.begin());
         vscrollbar_values.erase(vscrollbar_values.begin());
         nav_stacked_widgets.erase(nav_stacked_widgets.begin());
         NumpadWidget::set_book(
@@ -206,21 +204,21 @@ void Bible::push_nav_stack(NavStackedWidget &nav_stacked_widget)
                            // possible when in chapter_widget
     }
     titles.emplace_back(nav_stacked_widget.titles());
-    contents.emplace_back(nav_stacked_widget.content());
+    htmls.emplace_back(nav_stacked_widget.html());
     vscrollbar_values.emplace_back(nav_stacked_widget.vscrollbar_value());
     nav_stacked_widgets.emplace_back(&nav_stacked_widget);
 }
 
 void Bible::pop_nav_stack()
 {
-    if (!titles.empty() && !contents.empty() && !vscrollbar_values.empty() &&
+    if (!titles.empty() && !htmls.empty() && !vscrollbar_values.empty() &&
         !nav_stacked_widgets.empty())
     {
-        nav_stacked_widgets.back()->reload(titles.back(), contents.back(),
+        nav_stacked_widgets.back()->reload(titles.back(), htmls.back(),
                                            vscrollbar_values.back());
         setCurrentWidget(nav_stacked_widgets.back());
         titles.pop_back();
-        contents.pop_back();
+        htmls.pop_back();
         vscrollbar_values.pop_back();
         nav_stacked_widgets.pop_back();
     }

@@ -46,24 +46,24 @@ void VerseWidget::prepare_for_loading(const QString &book, int chapter,
                           .arg(verse));
 }
 
-void VerseWidget::load(const QString &content)
+void VerseWidget::load(const QString &html)
 {
-    current_content = content;
-    text_browser.setHtml(content);
+    current_html = html;
+    text_browser.setHtml(html);
 }
 
-void VerseWidget::reload(const QStringList &titles, const QString &content,
+void VerseWidget::reload(const QStringList &titles, const QString &html,
                          int vscrollbar_value)
 {
     title_bar.setText(titles.front());
-    current_content = content;
-    text_browser.setHtml(content);
+    current_html = html;
+    text_browser.setHtml(html);
     text_browser.verticalScrollBar()->setValue(vscrollbar_value);
 }
 
 QStringList VerseWidget::titles() const { return {title_bar.text()}; }
 
-QString VerseWidget::content() const { return current_content; }
+QString VerseWidget::html() const { return current_html; }
 
 int VerseWidget::vscrollbar_value() const
 {

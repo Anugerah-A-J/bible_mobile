@@ -11,7 +11,7 @@ class BookWidget : public QWidget
 public:
     BookWidget();
 
-    void load(const QString &content, const std::vector<QString> &books,
+    void load(const QString &html, const std::vector<QString> &books,
               const std::vector<int> &chapters);
 
     static const std::vector<QString> &get_books();
@@ -39,7 +39,7 @@ private:
 
     inline static std::vector<QString> books{};
     inline static std::vector<int> chapters{};
-    inline static QString content{};
+    inline static QString html{};
 };
 
 #endif

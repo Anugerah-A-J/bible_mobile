@@ -17,24 +17,23 @@ WordWidget::WordWidget()
     setLayout(&layout);
 }
 
-void WordWidget::prepare_for_loading(int strong)
+void WordWidget::load(const QString &title, const QString &html)
 {
-    title_bar.setText(QString("<h1 align=\"center\">%1</h1>").arg(strong));
+    title_bar.setText(QString("<h1 align=\"center\">%1</h1>").arg(title));
+    text_browser.setHtml(html);
 }
 
-void WordWidget::load(const QString &content) { text_browser.setHtml(content); }
-
-void WordWidget::reload(const QStringList &titles, const QString &content,
+void WordWidget::reload(const QStringList &titles, const QString &html,
                         int vscrollbar_value)
 {
     title_bar.setText(titles.front());
-    text_browser.setHtml(content);
+    text_browser.setHtml(html);
     text_browser.verticalScrollBar()->setValue(vscrollbar_value);
 }
 
 QStringList WordWidget::titles() const { return {title_bar.text()}; }
 
-QString WordWidget::content() const { return text_browser.toHtml(); }
+QString WordWidget::html() const { return text_browser.toHtml(); }
 
 int WordWidget::vscrollbar_value() const
 {

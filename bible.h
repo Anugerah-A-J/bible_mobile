@@ -23,12 +23,12 @@ private:
 
     void set_contents_margin();
 
-    void books_loaded(const QString &content, const std::vector<QString> &books,
+    void books_loaded(const QString &html, const std::vector<QString> &books,
                       const std::vector<int> &chapters);
     void max_verse_found(int max_verse);
-    void chapter_loaded(const QString &content);
-    void verse_loaded(const QString &content);
-    void word_loaded(const QString &content);
+    void chapter_loaded(const QString &html);
+    void verse_loaded(const QString &html);
+    void word_loaded(const QString &title, const QString &html);
 
     void exit();
 
@@ -46,7 +46,7 @@ private:
 
     static constexpr auto max_nav_stack_count{9};
     std::vector<QStringList> titles;
-    std::vector<QString> contents;
+    std::vector<QString> htmls;
     std::vector<int> vscrollbar_values;
     std::vector<NavStackedWidget *> nav_stacked_widgets;
     void push_nav_stack(NavStackedWidget &nav_stacked_widget);

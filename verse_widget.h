@@ -14,12 +14,12 @@ public:
     VerseWidget();
 
     void prepare_for_loading(const QString &book, int chapter, int verse);
-    void load(const QString &content);
+    void load(const QString &html);
 
-    void reload(const QStringList &titles, const QString &content,
+    void reload(const QStringList &titles, const QString &html,
                 int vscrollbar_value) override;
     QStringList titles() const override;
-    QString content() const override;
+    QString html() const override;
     int vscrollbar_value() const override;
 
 signals:
@@ -32,7 +32,8 @@ private:
     QVBoxLayout layout;
     QLabel title_bar;
     QTextBrowser text_browser;
-    QString current_content; // mandatory because text_browser.toHtml != content
+    QString
+        current_html; // mandatory because text_browser.toHtml != the real html
 };
 
 #endif

@@ -21,12 +21,12 @@ BookWidget::BookWidget() : title_bar{"<h1 align=\"center\">Books</h1>"}
             [this](const QUrl &book) { emit book_chosen(book.toString()); });
 }
 
-void BookWidget::load(const QString &content, const std::vector<QString> &books,
+void BookWidget::load(const QString &html, const std::vector<QString> &books,
                       const std::vector<int> &chapters)
 {
-    if (!content.isEmpty())
+    if (!html.isEmpty())
     {
-        this->content = content;
+        this->html = html;
     }
     if (!books.empty())
     {
@@ -36,7 +36,7 @@ void BookWidget::load(const QString &content, const std::vector<QString> &books,
     {
         this->chapters = chapters;
     }
-    text_browser.setHtml(this->content);
+    text_browser.setHtml(this->html);
 }
 
 const std::vector<QString> &BookWidget::get_books() { return books; }

@@ -148,9 +148,9 @@ void ChapterWidget::prepare_for_loading(const QString &book, int chapter,
         QString("<h1 align=\"center\">%1</h1>").arg(chapter));
 }
 
-void ChapterWidget::load(const QString &content)
+void ChapterWidget::load(const QString &html)
 {
-    text_browser.setHtml(content);
+    text_browser.setHtml(html);
     if (scroll_to_verse != 1)
     {
         auto scroll_to_verse_str{QString::number(scroll_to_verse)};
@@ -161,12 +161,12 @@ void ChapterWidget::load(const QString &content)
     hdg_label.hide();
 }
 
-void ChapterWidget::reload(const QStringList &titles, const QString &content,
+void ChapterWidget::reload(const QStringList &titles, const QString &html,
                            int vscrollbar_value)
 {
     book_button.setText(titles.front());
     chapter_button.setText(titles.back());
-    text_browser.setHtml(content);
+    text_browser.setHtml(html);
     text_browser.verticalScrollBar()->setValue(vscrollbar_value);
     hdg.clear();
     hdg_vscrollbar_value.clear();
@@ -178,7 +178,7 @@ QStringList ChapterWidget::titles() const
     return {book_button.text(), chapter_button.text()};
 }
 
-QString ChapterWidget::content() const { return text_browser.toHtml(); }
+QString ChapterWidget::html() const { return text_browser.toHtml(); }
 
 int ChapterWidget::vscrollbar_value() const
 {

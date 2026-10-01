@@ -7,10 +7,10 @@
 class NavStackedWidget : public QWidget
 {
 public:
-    virtual void reload(const QStringList &titles, const QString &content,
+    virtual void reload(const QStringList &titles, const QString &html,
                         int vscrollbar_value) = 0;
     virtual QStringList titles() const        = 0;
-    virtual QString content() const           = 0;
+    virtual QString html() const              = 0;
     virtual int vscrollbar_value() const      = 0;
 };
 

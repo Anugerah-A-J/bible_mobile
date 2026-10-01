@@ -13,13 +13,12 @@ class WordWidget : public NavStackedWidget
 public:
     WordWidget();
 
-    void prepare_for_loading(int strong);
-    void load(const QString &content);
+    void load(const QString &title, const QString &html);
 
-    void reload(const QStringList &titles, const QString &content,
+    void reload(const QStringList &titles, const QString &html,
                 int vscrollbar_value) override;
     QStringList titles() const override;
-    QString content() const override;
+    QString html() const override;
     int vscrollbar_value() const override;
 
 signals:

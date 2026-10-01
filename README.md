@@ -53,9 +53,8 @@ weird bug: pressing back key at book widget triggers exit. This only happens whe
     [x] __(with) -> x.
     [x] `__I+.` max __VI
     [x] `__\(i+\)`
-    [ ] dont justify cause its ugly at deep nested list item
-    [ ] show original at title bar
-    [ ] sticky scroll?
+    [ ] don't justify cause its ugly at deep nested list item or don't indent nested list
+    [x] move original to title bar
     [ ] `(?<!_)_(?!_)` Act_2:19
 [ ] tbesg meaning link to verse
 

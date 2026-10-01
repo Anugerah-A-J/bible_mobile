@@ -12,7 +12,7 @@ Loader::Loader() : ever_init{false}, ever_emit_books_loaded{false} {}
 
 void Loader::load_books()
 {
-    QString content{""};
+    QString html{""};
     std::vector<QString> books;
     std::vector<int> chapters;
     init();
@@ -46,17 +46,16 @@ void Loader::load_books()
         // qDebug() << QString("books.emplace_back(%1)").arg(book);
         if (query.value(1).toString() == "Greek" && !line_inserted)
         {
-            content.append("<hr>");
+            html.append("<hr>");
             line_inserted = true;
         }
-        content.append(
-            QString("<h1 align=\"center\"><a href=\"%1\">%1</a></h1>")
-                .arg(book));
+        html.append(QString("<h1 align=\"center\"><a href=\"%1\">%1</a></h1>")
+                        .arg(book));
         chapters.push_back(query.value(3).toInt());
     }
     // QThread::sleep(1);
     ever_emit_books_loaded = true;
-    emit books_loaded(content, books, chapters);
+    emit books_loaded(html, books, chapters);
     qDebug() << "Emit books loaded";
 }
 
@@ -81,7 +80,7 @@ void Loader::load_chapter(const QString &book, int chapter)
                         .arg(book)
                         .arg(chapter)};
 
-    QString content{"<table border=\"0\">"};
+    QString html{"<table border=\"0\">"};
     QString verse, prev_hdg;
     int prev_verse{0};
     while (query.next())
@@ -111,9 +110,9 @@ void Loader::load_chapter(const QString &book, int chapter)
         {
             if (prev_verse != 0)
             {
-                content.append("<tr></tr>");
+                html.append("<tr></tr>");
             }
-            content.append(hdg);
+            html.append(hdg);
             prev_hdg = hdg;
             auto crossref{query.value(2).toString().trimmed().split(", ")};
             if (!crossref.front().isEmpty())
@@ -136,7 +135,7 @@ void Loader::load_chapter(const QString &book, int chapter)
                     }
                     qDebug() << QString("a: %1").arg(a);
                 }
-                content.append(QString(R"(
+                html.append(QString(R"(
                     <tr>
                         <td colspan="2">
                             <p align="center" style="font-size:x-large">
@@ -145,18 +144,18 @@ void Loader::load_chapter(const QString &book, int chapter)
                         </td>
                     </tr>
                 )")
-                                   .arg(crossref.join(", ")));
+                                .arg(crossref.join(", ")));
             }
-            content.append("<tr></tr>");
+            html.append("<tr></tr>");
         }
         auto verse{query.value(0).toInt()};
         if (verse != prev_verse)
         {
             if (prev_verse != 0)
             {
-                content.append("</td></tr>");
+                html.append("</td></tr>");
             }
-            content.append(QString(R"(
+            html.append(QString(R"(
                 <tr>
                     <td width="0" style="white-space:nowrap">
                         <a name="%3" style="font-size:large" href="translation/%1/%2/%3">
@@ -164,9 +163,9 @@ void Loader::load_chapter(const QString &book, int chapter)
                     </td>
                     <td align="justify" style="font-size:x-large">
             )")
-                               .arg(book)
-                               .arg(chapter)
-                               .arg(verse));
+                            .arg(book)
+                            .arg(chapter)
+                            .arg(verse));
             prev_verse = verse;
         }
         auto word{query.value(3)
@@ -175,23 +174,23 @@ void Loader::load_chapter(const QString &book, int chapter)
                       .trimmed()};
         if (!word.isEmpty())
         {
-            content.append(word);
+            html.append(word);
             if (word.back() != u'—')
             {
-                content.append(' ');
+                html.append(' ');
             }
         }
         auto footnote{to_footnote(query.value(4).toString().trimmed())};
         if (!footnote.isEmpty())
         {
-            content.append(
+            html.append(
                 QString(
                     "<span style=\"font-size:large; color:gray\">%1</span> ")
                     .arg(footnote));
         }
     }
-    content.append("</tr></table>");
-    emit chapter_loaded(content);
+    html.append("</tr></table>");
+    emit chapter_loaded(html);
 }
 
 void Loader::load_verse(const QString &book, int chapter, int verse)
@@ -204,10 +203,10 @@ void Loader::load_verse(const QString &book, int chapter, int verse)
                         .arg(book)
                         .arg(chapter)
                         .arg(verse)};
-    QString content;
+    QString html;
     while (query.next())
     {
-        content.append(QString(R"(
+        html.append(QString(R"(
              <table>
                 <tr>
                     <td align="left" width="50%">
@@ -227,14 +226,14 @@ void Loader::load_verse(const QString &book, int chapter, int verse)
                 </tr>
             </table>
         )")
-                           .arg(query.value(0).toString().trimmed())
-                           .arg(query.value(1).toString().trimmed())
-                           .arg(query.value(2).toString().trimmed())
-                           .arg(query.value(3).toString().trimmed())
-                           .arg(query.value(4).toString().trimmed())
-                           .arg(query.value(5).toString().trimmed()));
+                        .arg(query.value(0).toString().trimmed())
+                        .arg(query.value(1).toString().trimmed())
+                        .arg(query.value(2).toString().trimmed())
+                        .arg(query.value(3).toString().trimmed())
+                        .arg(query.value(4).toString().trimmed())
+                        .arg(query.value(5).toString().trimmed()));
     }
-    emit verse_loaded(content);
+    emit verse_loaded(html);
 }
 
 void Loader::load_word(const QString &language, int strong)
@@ -248,7 +247,7 @@ void Loader::load_word(const QString &language, int strong)
     )sql")
                         .arg(table)
                         .arg(strong)};
-    QString content;
+    QString html;
     QString original;
     QString translit;
     QString lang;
@@ -390,23 +389,38 @@ void Loader::load_word(const QString &language, int strong)
             }
         }
         meaning.append("</ol>");
-        content.append(QString(R"(
-            <h1 align="center">%1</h1>
+        // html.append(QString(R"(
+        //     <h1 align="center">%1</h1>
+        //     <h2 align="center" style="color:gray">%2</h2>
+        //     <p align="center" style="font-size:x-large;
+        //     color:gray">%3:%4-%5-%6</p> <h2 align="center">%7</h2> <p
+        //     align="justify" style="font-size:x-large">%8</p>
+        // )")
+        //                 .arg(original)
+        //                 .arg(translit)
+        //                 .arg(lang)
+        //                 .arg(type)
+        //                 .arg(gender)
+        //                 .arg(extra)
+        //                 .arg(gloss)
+        //                 .arg(meaning));
+        html.append(QString(R"(
             <h2 align="center" style="color:gray">%2</h2>
             <p align="center" style="font-size:x-large; color:gray">%3:%4-%5-%6</p>
             <h2 align="center">%7</h2>
             <p align="justify" style="font-size:x-large">%8</p>
         )")
-                           .arg(original)
-                           .arg(translit)
-                           .arg(lang)
-                           .arg(type)
-                           .arg(gender)
-                           .arg(extra)
-                           .arg(gloss)
-                           .arg(meaning));
+                        .arg(translit)
+                        .arg(lang)
+                        .arg(type)
+                        .arg(gender)
+                        .arg(extra)
+                        .arg(gloss)
+                        .arg(meaning));
     }
-    emit word_loaded(content);
+    emit word_loaded(
+        QString("%1%2 %3").arg(language.front()).arg(strong).arg(original),
+        html);
 }
 
 void Loader::init()
