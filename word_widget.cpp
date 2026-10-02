@@ -1,11 +1,43 @@
 #include "word_widget.h"
 
 #include <QKeyEvent>
+#include <QRegularExpression>
 #include <QScrollBar>
 #include <QScroller>
 
 WordWidget::WordWidget()
 {
+    connect(&text_browser, &QTextBrowser::anchorClicked,
+            [this](const QUrl &href)
+            {
+                auto href_str{href.toString()};
+                qDebug() << QString("link clicked: %1").arg(href_str);
+                auto href_str_lst{href_str.split("/")};
+
+                auto book{href_str_lst[0]};
+                auto chapter{href_str_lst[1]};
+                chapter.remove(QRegularExpression("–.*"));
+
+                if (href_str_lst.size() == 3)
+                {
+                    auto verse{href_str_lst[2]};
+                    verse.remove(QRegularExpression("–.*"));
+                    emit goto_chapter(book, chapter.toInt(), verse.toInt());
+                    qDebug() << QString("goto_chapter(%1, %2, %3)")
+                                    .arg(book)
+                                    .arg(chapter)
+                                    .arg(verse);
+                }
+                else
+                {
+                    emit goto_chapter(book, chapter.toInt(), 1);
+                    qDebug() << QString("goto_chapter(%1, %2, %3)")
+                                    .arg(book)
+                                    .arg(chapter)
+                                    .arg(1);
+                }
+            });
+
     text_browser.verticalScrollBar()->setDisabled(true);
     text_browser.horizontalScrollBar()->setDisabled(true);
     QScroller::grabGesture(text_browser.viewport(),

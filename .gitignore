@@ -89,3 +89,4 @@ CMakeLists.txt.user*
 *.sql
 STEPBible-Data-TyndaleData
 db
+*.htm

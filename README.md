@@ -53,10 +53,12 @@ weird bug: pressing back key at book widget triggers exit. This only happens whe
     [x] __(with) -> x.
     [x] `__I+.` max __VI
     [x] `__\(i+\)`
-    [ ] don't justify cause its ugly at deep nested list item or don't indent nested list
+    [x] don't justify cause its ugly at deep nested list item
     [x] move original to title bar
-    [ ] `(?<!_)_(?!_)` Act_2:19
 [ ] tbesg meaning link to verse
+    [ ] `(?<!_)_(?!_)` Act_2:19
+    [ ] `<ref='Exo.4.14'>Exo.4:14</ref>` -> `<a href="Exodus/4/14">Exo.4:14</a>`
+    [ ] `<ref='Heb.5.4; 7.11; 9.4'>Heb.5:4, 7:11, 9:4</ref>` -> `<a href="Hebrew/5/4">Heb.5.4</a>, <a href="Hebrew/7/11">Heb.7.11</a>, <a href="Hebrew/9/4">Heb.9.4</a>`
 
 Implements current verse bar using anchorat. The problems are:
 

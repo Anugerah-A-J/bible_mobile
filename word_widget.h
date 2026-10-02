@@ -23,6 +23,7 @@ public:
 
 signals:
     void go_back();
+    void goto_chapter(const QString &book, int chapter, int scroll_to_verse);
 
 private:
     void keyPressEvent(QKeyEvent *event) override;

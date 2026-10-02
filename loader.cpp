@@ -42,8 +42,8 @@ void Loader::load_books()
     while (query.next())
     {
         book = query.value(2).toString();
+        // qDebug() << book;
         books.emplace_back(book);
-        // qDebug() << QString("books.emplace_back(%1)").arg(book);
         if (query.value(1).toString() == "Greek" && !line_inserted)
         {
             html.append("<hr>");
@@ -283,8 +283,17 @@ void Loader::load_word(const QString &language, int strong)
             // appended to meaning even with identical meaning_lst
             const QRegularExpression *prev_re{nullptr};
             const QRegularExpression *curr_re{nullptr};
-            for (const auto &a : meaning_lst)
+            for (auto &a : meaning_lst)
             {
+                // for (const auto &[key, value] : books)
+                // {
+                //     a.replace(
+                //         QRegularExpression(
+                //             QString(
+                //                 R"(<ref='%1\.(\d+)\.(\d+)[^\d']*'>([^<]+)</ref>)")
+                //                 .arg(key)),
+                //         QString(R"(<a href="%1/\1/\2">\3</a>)").arg(value));
+                // }
                 qDebug() << a;
                 curr_re = nullptr;
                 for (const auto &re : res)
@@ -408,7 +417,7 @@ void Loader::load_word(const QString &language, int strong)
             <h2 align="center" style="color:gray">%2</h2>
             <p align="center" style="font-size:x-large; color:gray">%3:%4-%5-%6</p>
             <h2 align="center">%7</h2>
-            <p align="justify" style="font-size:x-large">%8</p>
+            <p style="font-size:x-large">%8</p>
         )")
                         .arg(translit)
                         .arg(lang)

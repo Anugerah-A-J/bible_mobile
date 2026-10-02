@@ -105,6 +105,17 @@ Bible::Bible()
 
     connect(&word_widget, &WordWidget::go_back, this, &Bible::pop_nav_stack);
 
+    connect(&word_widget, &WordWidget::goto_chapter, &loader,
+            &Loader::load_chapter);
+    connect(&word_widget, &WordWidget::goto_chapter,
+            [this](const QString &book, int chapter, int scroll_to_verse)
+            {
+                setCurrentWidget(&loading_label);
+                push_nav_stack(word_widget);
+                chapter_widget.prepare_for_loading(book, chapter,
+                                                   scroll_to_verse);
+            });
+
     connect(&loader_thread, &QThread::started, &loader, &Loader::load_books);
 
     loader_thread.start();
