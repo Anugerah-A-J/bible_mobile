@@ -166,3 +166,79 @@ void Loader::load_verses_1(const QString &book, int chapter,
     emit verses_loaded(book, chapter, content, scroll_to_verse, max_verse);
 }
 ```
+```
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+<ref='Heb.5.4; 7.11; 9.4'>Heb.5:4, 7:11, 9:4</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+<ref='Rev.9.11.'>Rev.9:11.</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found: <ref='Gen.4.2-10'>Gen.4:2-10</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found: <ref='Heb.11.4; 12.24'>Heb.11:4, 12:24</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found: <ref='1Ch.24.3, 10'>1Ch.24:3, 10</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found: <ref='1Ch.24.3, 10'>1Ch.24:3, 10</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found: <ref='Rev.9.1, 2, 11; 11.7; 17.8; 20.1, 3'>Rev.9:1, 2, 11, 11:7, 17:8, 20:1, 3</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found: <ref='3Jn.11'>III Jo 11</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found: <ref='3Jn.11'>III Jo 11</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found: <ref='Jude.24'>Ju 24</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found: <ref='Jude.24'>Ju 24</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found: <ref='Gal.4.24,25'>Gal.4:24,25</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found at line 91: <ref='Gal.4.24,25'>Gal.4:24,25</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found at line 92: <ref='Gal.4.24,25'>Gal.4:24,25</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found at line 96: <ref='Rev.1.20-2:1'>Rev.1:20-2:1</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found at line 144: <ref='Mat.12.46-49; 13.55; 28.10'>Mat.12:46-49 13:55 28:10</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found at line 96: <ref='Rev.1.20-2:1'>Rev.1:20-2:1</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found at line 303: <ref='Psa.150.1-6;'>Psa.150:1-6;</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found at line 303: <ref='Psa.150.1-6;'>Psa.150:1-6;</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found at line 330: <ref='1Pet.4.8'>1Pe.4:8</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found at line 519: <ref='Jhn.9:1ff; 10.21, 11:37ff'>Jhn.9:1ff; 10.21, 11:37</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found at line 330: <ref='1Pet.4.8'>1Pe.4:8</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found at line 519: <ref='Jhn.9:1ff; 10.21, 11:37ff'>Jhn.9:1ff; 10.21, 11:37</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found at line 519: <ref='Jhn.9:1ff; 10.21, 11:37ff'>Jhn.9:1ff; 10.21, 11:37</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found at line 519: <ref='Jhn.9:1ff; 10.21, 11:37ff'>Jhn.9:1ff; 10.21, 11:37</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found at line 594: <ref='Jude.3,5'>Ju 3 5</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found at line 971: <ref='Matt.3.13'>Mat.3:13</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found at line 971: <ref='Matt.3.13'>Mat.3:13</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found at line 971: <ref='1Cor.1.13'>1Co.1:13,</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found at line 1099: <ref='Jhn.4.32; 6.27b, 55'>Jhn.4:32 6:27b, 55</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found at line 1138: <ref='Mat.11.16; 12.39, 41, 42, 45, 16:4 23:36'>Mat.11:16 12:39, 41 42, 45 16:4 23:36</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found at line 1218: <ref='Act.9.2ff. 22:5ff.26.12,20'>Act.9.2ff. 22:5ff.26.12,20</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found at line 1973: <ref='Rom.9.5:'>Rom.9:5:</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found at line 2314: <ref='Luke.1.5'>Luk.1:5</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found at line 4065: <ref='1Tim.6.10'>6:10</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+An unmatched link is found at line 5050: <ref='Acts.27.12'>Act.27:12</ref>
+PS D:\Documents\cpp\bible_mobile> py tbesg_link.py
+All links are matched
+```

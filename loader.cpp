@@ -8,7 +8,17 @@
 #include <QThread>
 #include <QUrl>
 
-Loader::Loader() : ever_init{false}, ever_emit_books_loaded{false} {}
+Loader::Loader() : ever_init{false}, ever_emit_books_loaded{false}
+{
+    books_pattern.append('(');
+    for (const auto &[key, value] : books)
+    {
+        books_pattern.append(key);
+        books_pattern.append('|');
+    }
+    books_pattern.removeLast();
+    books_pattern.append(')');
+}
 
 void Loader::load_books()
 {
@@ -255,7 +265,7 @@ void Loader::load_word(const QString &language, int strong)
     QString gender;
     QString extra;
     QString gloss;
-    QStringList meaning_lst;
+    QStringList meaning_lines;
     QRegularExpressionMatch re_match;
     QString meaning;
     while (query.next())
@@ -263,14 +273,14 @@ void Loader::load_word(const QString &language, int strong)
         meaning.clear();
         if (greek)
         {
-            original    = query.value(2).toString().trimmed();
-            translit    = query.value(3).toString().trimmed();
-            lang        = query.value(4).toString().trimmed();
-            type        = query.value(5).toString().trimmed();
-            gender      = query.value(6).toString().trimmed();
-            extra       = query.value(7).toString().trimmed();
-            gloss       = query.value(1).toString().trimmed();
-            meaning_lst = query.value(8).toString().split(
+            original      = query.value(2).toString().trimmed();
+            translit      = query.value(3).toString().trimmed();
+            lang          = query.value(4).toString().trimmed();
+            type          = query.value(5).toString().trimmed();
+            gender        = query.value(6).toString().trimmed();
+            extra         = query.value(7).toString().trimmed();
+            gloss         = query.value(1).toString().trimmed();
+            meaning_lines = query.value(8).toString().split(
                 QRegularExpression("(<br>|<BR />)"), Qt::SkipEmptyParts);
             std::array res{
                 QRegularExpression(R"((__\d\.(?:\s*\d\.)?)(.*))"),
@@ -283,22 +293,14 @@ void Loader::load_word(const QString &language, int strong)
             // appended to meaning even with identical meaning_lst
             const QRegularExpression *prev_re{nullptr};
             const QRegularExpression *curr_re{nullptr};
-            for (auto &a : meaning_lst)
+            for (auto &meaning_line : meaning_lines)
             {
-                // for (const auto &[key, value] : books)
-                // {
-                //     a.replace(
-                //         QRegularExpression(
-                //             QString(
-                //                 R"(<ref='%1\.(\d+)\.(\d+)[^\d']*'>([^<]+)</ref>)")
-                //                 .arg(key)),
-                //         QString(R"(<a href="%1/\1/\2">\3</a>)").arg(value));
-                // }
-                qDebug() << a;
-                curr_re = nullptr;
+                // qDebug() << meaning_line;
+                meaning_line = format_link(meaning_line);
+                curr_re      = nullptr;
                 for (const auto &re : res)
                 {
-                    re_match = re.match(a);
+                    re_match = re.match(meaning_line);
                     if (re_match.hasMatch())
                     {
                         curr_re = &re;
@@ -347,26 +349,26 @@ void Loader::load_word(const QString &language, int strong)
                 }
                 else
                 {
-                    meaning.append(a.trimmed());
-                    qDebug() << a.trimmed();
+                    meaning.append(meaning_line.trimmed());
+                    qDebug() << meaning_line.trimmed();
                 }
             }
         }
         else
         {
-            original    = query.value(1).toString().trimmed();
-            translit    = query.value(2).toString().trimmed();
-            lang        = query.value(3).toString().trimmed();
-            type        = query.value(4).toString().trimmed();
-            gender      = query.value(5).toString().trimmed();
-            extra       = query.value(6).toString().trimmed();
-            gloss       = query.value(7).toString().trimmed();
-            meaning_lst = query.value(8).toString().split(
+            original      = query.value(1).toString().trimmed();
+            translit      = query.value(2).toString().trimmed();
+            lang          = query.value(3).toString().trimmed();
+            type          = query.value(4).toString().trimmed();
+            gender        = query.value(5).toString().trimmed();
+            extra         = query.value(6).toString().trimmed();
+            gloss         = query.value(7).toString().trimmed();
+            meaning_lines = query.value(8).toString().split(
                 "<br>", Qt::SkipEmptyParts, Qt::CaseInsensitive);
             QRegularExpression re{"([0-9a-zA-Z]+)\\)(.*)"};
             auto prev_prefix_len{0};
             auto curr_prefix_len{0};
-            for (const auto &a : meaning_lst)
+            for (const auto &a : meaning_lines)
             {
                 re_match = re.match(a);
                 if (re_match.hasMatch())
@@ -467,4 +469,91 @@ QString Loader::to_footnote(const QString &raw_footnote) const
     }
     // qDebug() << QString("footnote: %1").arg(footnote);
     return footnote;
+}
+
+QString Loader::format_link(const QString &raw_meaning_line) const
+{
+    static const QRegularExpression re{R"(<ref='([^']+)'>([^<]+)</ref>)"};
+
+    QString meaning_line;
+    int last_pos{0};
+
+    QRegularExpressionMatchIterator it = re.globalMatch(raw_meaning_line);
+    while (it.hasNext())
+    {
+        QRegularExpressionMatch match = it.next();
+        meaning_line.append(
+            raw_meaning_line.mid(last_pos, match.capturedStart() - last_pos));
+
+        auto href{match.captured(1)};
+        meaning_line.append(format_link(href, match.captured(2)));
+
+        last_pos = match.capturedEnd();
+    }
+    meaning_line.append(raw_meaning_line.mid(last_pos));
+
+    return meaning_line;
+}
+
+QString Loader::format_link(QString &href, const QString &content) const
+{
+    href.remove(QRegularExpression(R"([.;:]$)"));
+
+    auto book_match{
+        QRegularExpression(QString(R"(^(%1)\.(.*)$)").arg(books_pattern))
+            .match(href)};
+    if (!book_match.hasMatch())
+    {
+        return QString("<ref='%1'>%2</ref>").arg(href, content);
+    }
+
+    // QString bookAbbr = books_re_match.captured(1);
+    // QString rest     = books_re_match.captured(2);
+    // QString fullBook = books.value(bookAbbr, bookAbbr);
+
+    auto chapters_verses{book_match.captured(2).split(
+        QRegularExpression(R"([;, b]+|(?<=ff)\.)"), Qt::SkipEmptyParts)};
+
+    static const QRegularExpression chapter_verse_re{R"(^(\d+)[.:](\d+.*)$)"};
+
+    if (chapters_verses.size() == 1)
+    {
+        auto match{chapter_verse_re.match(chapters_verses.first())};
+        if (match.hasMatch())
+        {
+            return QString(R"(<a href="%1/%2/%3">%4</a>)")
+                .arg(books.at(book_match.captured(1)), match.captured(1),
+                     match.captured(2), content);
+        }
+    }
+
+    QStringList links;
+    QString curr_chap;
+
+    for (const auto &chapter_verse : chapters_verses)
+    {
+        auto match{chapter_verse_re.match(chapter_verse)};
+        QString verse;
+        if (match.hasMatch())
+        {
+            curr_chap = match.captured(1);
+            verse     = match.captured(2);
+        }
+        else
+        {
+            verse = chapter_verse; // Inherits active chapter
+        }
+
+        if (!curr_chap.isEmpty())
+        {
+            QString href = QString("%1/%2/%3").arg(fullBook, curr_chap, verse);
+            QString anchorText =
+                QString("%1.%2.%3").arg(bookAbbr, curr_chap, verse);
+            links.append(
+                QString(R"(<a href="%1">%2</a>)").arg(href, anchorText));
+        }
+    }
+
+    return links.isEmpty() ? QString("<ref='%1'>%2</ref>").arg(href, content)
+                           : links.join(", ");
 }
