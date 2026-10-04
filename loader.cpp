@@ -507,12 +507,10 @@ QString Loader::format_link(QString &href, const QString &content) const
         return QString("<ref='%1'>%2</ref>").arg(href, content);
     }
 
-    // QString bookAbbr = books_re_match.captured(1);
-    // QString rest     = books_re_match.captured(2);
-    // QString fullBook = books.value(bookAbbr, bookAbbr);
+    auto full_book{books.at(book_match.captured(1))};
 
     auto chapters_verses{book_match.captured(2).split(
-        QRegularExpression(R"([;, b]+|(?<=ff)\.)"), Qt::SkipEmptyParts)};
+        QRegularExpression(R"(([;, b]+|(?<=ff)\.))"), Qt::SkipEmptyParts)};
 
     static const QRegularExpression chapter_verse_re{R"(^(\d+)[.:](\d+.*)$)"};
 
@@ -522,8 +520,7 @@ QString Loader::format_link(QString &href, const QString &content) const
         if (match.hasMatch())
         {
             return QString(R"(<a href="%1/%2/%3">%4</a>)")
-                .arg(books.at(book_match.captured(1)), match.captured(1),
-                     match.captured(2), content);
+                .arg(full_book, match.captured(1), match.captured(2), content);
         }
     }
 
@@ -541,16 +538,16 @@ QString Loader::format_link(QString &href, const QString &content) const
         }
         else
         {
-            verse = chapter_verse; // Inherits active chapter
+            verse = chapter_verse;
         }
 
         if (!curr_chap.isEmpty())
         {
-            QString href = QString("%1/%2/%3").arg(fullBook, curr_chap, verse);
-            QString anchorText =
-                QString("%1.%2.%3").arg(bookAbbr, curr_chap, verse);
             links.append(
-                QString(R"(<a href="%1">%2</a>)").arg(href, anchorText));
+                QString(R"(<a href="%1">%2</a>)")
+                    .arg(QString("%1/%2/%3").arg(full_book, curr_chap, verse),
+                         QString("%1.%2.%3")
+                             .arg(book_match.captured(1), curr_chap, verse)));
         }
     }
 
