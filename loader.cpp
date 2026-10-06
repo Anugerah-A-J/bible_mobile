@@ -10,14 +10,12 @@
 
 Loader::Loader() : ever_init{false}, ever_emit_books_loaded{false}
 {
-    books_pattern.append('(');
     for (const auto &[key, value] : books)
     {
         books_pattern.append(key);
         books_pattern.append('|');
     }
     books_pattern.removeLast();
-    books_pattern.append(')');
 }
 
 void Loader::load_books()
@@ -143,7 +141,7 @@ void Loader::load_chapter(const QString &book, int chapter)
                                 .arg(a.replace(QRegularExpression(" +(\\d+)"),
                                                "/\\1"));
                     }
-                    qDebug() << QString("a: %1").arg(a);
+                    // qDebug() << QString("a: %1").arg(a);
                 }
                 html.append(QString(R"(
                     <tr>
@@ -317,19 +315,19 @@ void Loader::load_word(const QString &language, int strong)
                             {
                             case 0:
                                 meaning.append("<ol>");
-                                qDebug() << "<ol>";
+                                // qDebug() << "<ol>";
                                 break;
                             case 1:
                                 meaning.append("<ol type=\"a\">");
-                                qDebug() << "<ol type=\"a\">";
+                                // qDebug() << "<ol type=\"a\">";
                                 break;
                             case 2:
                                 meaning.append("<ol type=\"I\">");
-                                qDebug() << "<ol type=\"I\">";
+                                // qDebug() << "<ol type=\"I\">";
                                 break;
                             case 3:
                                 meaning.append("<ol type=\"i\">");
-                                qDebug() << "<ol type=\"i\">";
+                                // qDebug() << "<ol type=\"i\">";
                                 break;
                             }
                             parent_re.push_back(prev_re);
@@ -337,20 +335,20 @@ void Loader::load_word(const QString &language, int strong)
                         else
                         {
                             meaning.append("</ol>");
-                            qDebug() << "</ol>";
+                            // qDebug() << "</ol>";
                             parent_re.pop_back();
                         }
                     }
                     meaning.append(QString("<li>%1</li>")
                                        .arg(re_match.captured(2).trimmed()));
-                    qDebug() << QString("<li>%1</li>")
-                                    .arg(re_match.captured(2).trimmed());
+                    // qDebug() << QString("<li>%1</li>")
+                    //                 .arg(re_match.captured(2).trimmed());
                     prev_re = curr_re;
                 }
                 else
                 {
                     meaning.append(meaning_line.trimmed());
-                    qDebug() << meaning_line.trimmed();
+                    // qDebug() << meaning_line.trimmed();
                 }
             }
         }
@@ -497,30 +495,56 @@ QString Loader::format_link(const QString &raw_meaning_line) const
 
 QString Loader::format_link(QString &href, const QString &content) const
 {
-    href.remove(QRegularExpression(R"([.;:]$)"));
-
+    qDebug() << href;
+    constexpr auto chapter_pattern{"\\d+"};
+    constexpr auto verse_pattern{
+        "(?:\\.|:)\\d+(?:ff)?(?:-\\d+(?::\\d+)?)?|-\\d+"};
+    constexpr auto separator_pattern{
+        "(?:[, ]|(?<=[^b]);|(?<=\\d)b|(?<=ff)\\.)"};
     auto book_match{
-        QRegularExpression(QString(R"(^(%1)\.(.*)$)").arg(books_pattern))
+        QRegularExpression(QString("(%1)\\.(%2(?:%3)?(?:%4+%2(?:%3)?)*)[.;:]*")
+                               .arg(books_pattern)
+                               .arg(chapter_pattern)
+                               .arg(verse_pattern)
+                               .arg(separator_pattern))
             .match(href)};
+    qDebug() << book_match;
     if (!book_match.hasMatch())
     {
-        return QString("<ref='%1'>%2</ref>").arg(href, content);
+        auto out{QString("<ref='%1'>%2</ref>").arg(href, content)};
+        return out;
+        qDebug() << out;
     }
 
     auto full_book{books.at(book_match.captured(1))};
 
     auto chapters_verses{book_match.captured(2).split(
-        QRegularExpression(R"(([;, b]+|(?<=ff)\.))"), Qt::SkipEmptyParts)};
+        QRegularExpression(separator_pattern), Qt::SkipEmptyParts)};
+    qDebug() << chapters_verses;
 
-    static const QRegularExpression chapter_verse_re{R"(^(\d+)[.:](\d+.*)$)"};
+    QRegularExpression chapter_verse_re{
+        QString("(%1)(%2)?").arg(chapter_pattern, verse_pattern)};
 
     if (chapters_verses.size() == 1)
     {
         auto match{chapter_verse_re.match(chapters_verses.first())};
+        qDebug() << match; // ERROR: separator between chapter and verse
+                           // included in matched verse
         if (match.hasMatch())
         {
-            return QString(R"(<a href="%1/%2/%3">%4</a>)")
-                .arg(full_book, match.captured(1), match.captured(2), content);
+            auto chapter{match.captured(1)};
+            auto verse{match.captured(2)};
+            if (verse.isNull())
+            {
+                auto out{QString("<a href=\"%1/%2\">%3</a>")
+                             .arg(full_book, chapter, content)};
+                return out;
+                qDebug() << out;
+            }
+            auto out{QString("<a href=\"%1/%2/%3\">%4</a>")
+                         .arg(full_book, chapter, verse, content)};
+            return out;
+            qDebug() << out;
         }
     }
 
@@ -529,7 +553,9 @@ QString Loader::format_link(QString &href, const QString &content) const
 
     for (const auto &chapter_verse : chapters_verses)
     {
-        auto match{chapter_verse_re.match(chapter_verse)};
+        auto match{chapter_verse_re.match(
+            chapter_verse)}; // ERROR: separator between chapter and verse
+                             // included in matched verse
         QString verse;
         if (match.hasMatch())
         {
@@ -543,11 +569,23 @@ QString Loader::format_link(QString &href, const QString &content) const
 
         if (!curr_chap.isEmpty())
         {
-            links.append(
-                QString(R"(<a href="%1">%2</a>)")
-                    .arg(QString("%1/%2/%3").arg(full_book, curr_chap, verse),
-                         QString("%1.%2.%3")
-                             .arg(book_match.captured(1), curr_chap, verse)));
+            if (verse.isNull())
+            {
+                links.append(
+                    QString("<a href=\"%1\">%2</a>")
+                        .arg(QString("%1/%2").arg(full_book, curr_chap),
+                             QString("%1.%2").arg(book_match.captured(1),
+                                                  curr_chap)));
+            }
+            else
+            {
+                links.append(QString("<a href=\"%1\">%2</a>")
+                                 .arg(QString("%1/%2/%3")
+                                          .arg(full_book, curr_chap, verse),
+                                      QString("%1.%2.%3")
+                                          .arg(book_match.captured(1),
+                                               curr_chap, verse)));
+            }
         }
     }
 

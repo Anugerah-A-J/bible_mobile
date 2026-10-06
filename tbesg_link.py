@@ -87,18 +87,19 @@ input_path = (
 
 line_num = 1
 separator_pattern = r"([, ]|(?<=[^b]);|(?<=\d)b|(?<=ff)\.)"
-chapter_verse_pattern = rf"\d+((\.|:)\d+(ff)?(-\d+(:\d+)?)?|-\d+)?"
+chapter_verse_pattern = r"\d+((\.|:)\d+(ff)?(-\d+(:\d+)?)?|-\d+)?"
+href_pattern = rf"{book_pattern}\.{chapter_verse_pattern}({separator_pattern}+{chapter_verse_pattern})*[.;:]*"
 
 with open(input_path, encoding="utf-8-sig") as input:
     for line in input:
         links = re.findall(rf"<ref='{book_pattern}[^']+'>[^<]+</ref>", line)
         # link_count += len(links)
         for link in links:
-            if re.match(
-                # rf"<ref='{book_pattern}\.\d+([.:]\d+)?(ff|b)?\.?(-\d+([.:]\d+)?(ff|b)?\.?)?([;, .]\s*\d+([.:]\d+)?(ff|b)?\.?(-\d+([.:]\d+)?(ff|b)?\.?)?)*[.;:]?'>[^<]+</ref>",
-                rf"<ref='{book_pattern}\.{chapter_verse_pattern}({separator_pattern}+{chapter_verse_pattern})*[.;:]*'>[^<]+</ref>",
+            match = re.match(
+                rf"<ref='({href_pattern})'>({href_pattern})</ref>",
                 link,
-            ):
+            )
+            if match:
                 """
                 <ref='Exo.4.14'>Exo.4:14</ref>
                 <ref='Heb.5.4; 7.11; 9.4'>Heb.5:4, 7:11, 9:4</ref>
@@ -126,7 +127,10 @@ with open(input_path, encoding="utf-8-sig") as input:
                 continue
             else:
                 print(f"An unmatched link is found at line {line_num}: {link}")
-                print(re.split(separator_pattern, link))
+                # if match.group(1):
+                #     print(re.split(separator_pattern, match.group(1)))
+                # if match.group(2):
+                #     print(re.split(separator_pattern, match.group(2)))
                 sys.exit()
         line_num += 1
 
