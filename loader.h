@@ -27,7 +27,7 @@ private:
     void init();
     QString to_footnote(const QString &raw_footnote) const;
     QString format_link(const QString &raw_meaning_line) const;
-    QString format_link(QString &href, const QString &content) const;
+    QString format_link(const QString &href, const QString &content) const;
 
     bool ever_init;
     bool ever_emit_books_loaded;

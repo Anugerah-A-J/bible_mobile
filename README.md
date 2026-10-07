@@ -60,7 +60,7 @@ weird bug: pressing back key at book widget triggers exit. This only happens whe
     [ ] `(?<!_)_(?!_)` Act_2:19
     [ ] `<ref='Exo.4.14'>Exo.4:14</ref>` -> `<a href="Exodus/4/14">Exo.4:14</a>`
     [ ] `<ref='Heb.5.4; 7.11; 9.4'>Heb.5:4, 7:11, 9:4</ref>` -> `<a href="Hebrew/5/4">Heb.5.4</a>, <a href="Hebrew/7/11">Heb.7.11</a>, <a href="Hebrew/9/4">Heb.9.4</a>`
-    [ ] href and content still wrong
+    [x] href and content still wrong
 [ ] update book widget when chapter changed
 [ ] update numpad widget book when book changed
 [ ] update numpad widget chapter when chapter changed

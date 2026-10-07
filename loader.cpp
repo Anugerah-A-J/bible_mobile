@@ -493,43 +493,44 @@ QString Loader::format_link(const QString &raw_meaning_line) const
     return meaning_line;
 }
 
-QString Loader::format_link(QString &href, const QString &content) const
+QString Loader::format_link(const QString &href, const QString &content) const
 {
-    qDebug() << href;
     constexpr auto chapter_pattern{"\\d+"};
-    constexpr auto verse_pattern{
-        "(?:\\.|:)\\d+(?:ff)?(?:-\\d+(?::\\d+)?)?|-\\d+"};
-    constexpr auto separator_pattern{
+    constexpr auto separator_pattern{"(?:\\.|:)"};
+    constexpr auto verse_pattern{"\\d+(?:ff)?(?:-\\d+(?::\\d+)?)?|-\\d+"};
+    constexpr auto chapter_verse_separator_pattern{
         "(?:[, ]|(?<=[^b]);|(?<=\\d)b|(?<=ff)\\.)"};
-    auto book_match{
-        QRegularExpression(QString("(%1)\\.(%2(?:%3)?(?:%4+%2(?:%3)?)*)[.;:]*")
-                               .arg(books_pattern)
-                               .arg(chapter_pattern)
-                               .arg(verse_pattern)
-                               .arg(separator_pattern))
-            .match(href)};
-    qDebug() << book_match;
+    auto book_match{QRegularExpression(
+                        QString("(%1)\\.(%2(?:%3%4)?(?:%5+%2(?:%3%4)?)*)[.;:]*")
+                            .arg(books_pattern)
+                            .arg(chapter_pattern)
+                            .arg(separator_pattern)
+                            .arg(verse_pattern)
+                            .arg(chapter_verse_separator_pattern))
+                        .match(href)};
     if (!book_match.hasMatch())
     {
         auto out{QString("<ref='%1'>%2</ref>").arg(href, content)};
+        // qDebug() << out;
         return out;
-        qDebug() << out;
     }
 
     auto full_book{books.at(book_match.captured(1))};
 
     auto chapters_verses{book_match.captured(2).split(
-        QRegularExpression(separator_pattern), Qt::SkipEmptyParts)};
-    qDebug() << chapters_verses;
+        QRegularExpression(chapter_verse_separator_pattern),
+        Qt::SkipEmptyParts)};
 
-    QRegularExpression chapter_verse_re{
-        QString("(%1)(%2)?").arg(chapter_pattern, verse_pattern)};
+    QRegularExpression chapter_verse_re{QString("(%1)(?:%2(%3))?")
+                                            .arg(chapter_pattern)
+                                            .arg(separator_pattern)
+                                            .arg(verse_pattern)};
 
     if (chapters_verses.size() == 1)
     {
         auto match{chapter_verse_re.match(chapters_verses.first())};
-        qDebug() << match; // ERROR: separator between chapter and verse
-                           // included in matched verse
+        // qDebug() << match; // ERROR: separator between chapter and verse
+        //                    // included in matched verse
         if (match.hasMatch())
         {
             auto chapter{match.captured(1)};
@@ -538,15 +539,20 @@ QString Loader::format_link(QString &href, const QString &content) const
             {
                 auto out{QString("<a href=\"%1/%2\">%3</a>")
                              .arg(full_book, chapter, content)};
+                // qDebug() << out;
                 return out;
-                qDebug() << out;
             }
             auto out{QString("<a href=\"%1/%2/%3\">%4</a>")
                          .arg(full_book, chapter, verse, content)};
+            // qDebug() << out;
             return out;
-            qDebug() << out;
         }
     }
+
+    // qDebug() << href;
+    // qDebug() << book_match;
+    qDebug() << full_book;
+    qDebug() << chapters_verses;
 
     QStringList links;
     QString curr_chap;
@@ -555,9 +561,12 @@ QString Loader::format_link(QString &href, const QString &content) const
     {
         auto match{chapter_verse_re.match(
             chapter_verse)}; // ERROR: separator between chapter and verse
-                             // included in matched verse
+        // included in matched verse
+        // qDebug() << match;
         QString verse;
-        if (match.hasMatch())
+        // qDebug() << match.hasMatch();
+        // if (match.hasMatch())
+        if (auto captured_verse = match.captured(2); !captured_verse.isNull())
         {
             curr_chap = match.captured(1);
             verse     = match.captured(2);
