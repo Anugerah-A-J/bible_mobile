@@ -280,77 +280,46 @@ void Loader::load_word(const QString &language, int strong)
             gloss         = query.value(1).toString().trimmed();
             meaning_lines = query.value(8).toString().split(
                 QRegularExpression("(<br>|<BR />)"), Qt::SkipEmptyParts);
-            std::array res{
-                QRegularExpression(R"((__\d\.(?:\s*\d\.)?)(.*))"),
-                QRegularExpression(R"((__\([a-gw](?:\) \((?:a|ith))?\))(.*))"),
-                QRegularExpression(R"((__(?:I{1,3}|IV|VI?)\.)(.*))"),
-                QRegularExpression(R"((__\(i+\))(.*))"),
-            };
-            std::vector<const QRegularExpression *> parent_re{nullptr};
-            // if these twos aren't initialized to nullptr, ol can be not
-            // appended to meaning even with identical meaning_lst
-            const QRegularExpression *prev_re{nullptr};
-            const QRegularExpression *curr_re{nullptr};
+            QRegularExpression re{"__(\\d\\.|[A-Z]+\\.|\\([a-z]+\\))([^_]*)"};
+            meaning.append("<dl style=\"font-size:x-large\">");
             for (auto &meaning_line : meaning_lines)
             {
                 // qDebug() << meaning_line;
                 meaning_line = format_link(meaning_line);
-                curr_re      = nullptr;
-                for (const auto &re : res)
+                re_match     = re.match(meaning_line);
+                if (re_match.hasMatch())
                 {
-                    re_match = re.match(meaning_line);
-                    if (re_match.hasMatch())
-                    {
-                        curr_re = &re;
-                        break;
-                    }
-                }
-                if (curr_re)
-                {
-                    if (curr_re != prev_re)
-                    {
-                        if (curr_re != parent_re.back())
-                        {
-                            switch (curr_re - &res.at(0))
-                            {
-                            case 0:
-                                meaning.append("<ol>");
-                                // qDebug() << "<ol>";
-                                break;
-                            case 1:
-                                meaning.append("<ol type=\"a\">");
-                                // qDebug() << "<ol type=\"a\">";
-                                break;
-                            case 2:
-                                meaning.append("<ol type=\"I\">");
-                                // qDebug() << "<ol type=\"I\">";
-                                break;
-                            case 3:
-                                meaning.append("<ol type=\"i\">");
-                                // qDebug() << "<ol type=\"i\">";
-                                break;
-                            }
-                            parent_re.push_back(prev_re);
-                        }
-                        else
-                        {
-                            meaning.append("</ol>");
-                            // qDebug() << "</ol>";
-                            parent_re.pop_back();
-                        }
-                    }
-                    meaning.append(QString("<li>%1</li>")
+                    meaning.append(QString(R"(
+                        <dt>%1</dt>
+                        <dd align="justify">%2</dd>
+                    )")
+                                       .arg(re_match.captured(1).trimmed())
                                        .arg(re_match.captured(2).trimmed()));
-                    // qDebug() << QString("<li>%1</li>")
-                    //                 .arg(re_match.captured(2).trimmed());
-                    prev_re = curr_re;
+                    // qDebug() << re_match.captured(1).trimmed();
                 }
                 else
                 {
-                    meaning.append(meaning_line.trimmed());
+                    meaning.append(QString(R"(
+                        <dt align="justify">%1</dt>
+                    )")
+                                       .arg(meaning_line.trimmed()));
                     // qDebug() << meaning_line.trimmed();
                 }
             }
+            meaning.append("</dl>");
+            html.append(QString(R"(
+                <h2 align="center" style="color:gray">%1</h2>
+                <p align="center" style="font-size:x-large; color:gray">%2:%3-%4-%5</p>
+                <h2 align="center">%6</h2>
+                %7
+            )")
+                            .arg(translit)
+                            .arg(lang)
+                            .arg(type)
+                            .arg(gender)
+                            .arg(extra)
+                            .arg(gloss)
+                            .arg(meaning));
         }
         else
         {
@@ -396,36 +365,21 @@ void Loader::load_word(const QString &language, int strong)
                     meaning.append(a.trimmed());
                 }
             }
+            meaning.append("</ol>");
+            html.append(QString(R"(
+                <h2 align="center" style="color:gray">%1</h2>
+                <p align="center" style="font-size:x-large; color:gray">%2:%3-%4-%5</p>
+                <h2 align="center">%6</h2>
+                <p style="font-size:x-large">%7</p>
+            )")
+                            .arg(translit)
+                            .arg(lang)
+                            .arg(type)
+                            .arg(gender)
+                            .arg(extra)
+                            .arg(gloss)
+                            .arg(meaning));
         }
-        meaning.append("</ol>");
-        // html.append(QString(R"(
-        //     <h1 align="center">%1</h1>
-        //     <h2 align="center" style="color:gray">%2</h2>
-        //     <p align="center" style="font-size:x-large;
-        //     color:gray">%3:%4-%5-%6</p> <h2 align="center">%7</h2> <p
-        //     align="justify" style="font-size:x-large">%8</p>
-        // )")
-        //                 .arg(original)
-        //                 .arg(translit)
-        //                 .arg(lang)
-        //                 .arg(type)
-        //                 .arg(gender)
-        //                 .arg(extra)
-        //                 .arg(gloss)
-        //                 .arg(meaning));
-        html.append(QString(R"(
-            <h2 align="center" style="color:gray">%2</h2>
-            <p align="center" style="font-size:x-large; color:gray">%3:%4-%5-%6</p>
-            <h2 align="center">%7</h2>
-            <p style="font-size:x-large">%8</p>
-        )")
-                        .arg(translit)
-                        .arg(lang)
-                        .arg(type)
-                        .arg(gender)
-                        .arg(extra)
-                        .arg(gloss)
-                        .arg(meaning));
     }
     emit word_loaded(
         QString("%1%2 %3").arg(language.front()).arg(strong).arg(original),
