@@ -25,6 +25,8 @@ public:
     static bool next(QString &book, int &chapter);
     static int chapter(const QString &book);
 
+    void scroll_to_book(const QString &book);
+
 signals:
     void go_back();
     void book_chosen(const QString &book);

@@ -11,7 +11,7 @@ WordWidget::WordWidget()
             [this](const QUrl &href)
             {
                 auto href_str{href.toString()};
-                qDebug() << QString("link clicked: %1").arg(href_str);
+                // qDebug() << QString("link clicked: %1").arg(href_str);
                 auto href_str_lst{href_str.split("/")};
 
                 auto book{href_str_lst[0]};
@@ -23,18 +23,18 @@ WordWidget::WordWidget()
                     auto verse{href_str_lst[2]};
                     verse.remove(QRegularExpression("–.*"));
                     emit goto_chapter(book, chapter.toInt(), verse.toInt());
-                    qDebug() << QString("goto_chapter(%1, %2, %3)")
-                                    .arg(book)
-                                    .arg(chapter)
-                                    .arg(verse);
+                    // qDebug() << QString("goto_chapter(%1, %2, %3)")
+                    //                 .arg(book)
+                    //                 .arg(chapter)
+                    //                 .arg(verse);
                 }
                 else
                 {
                     emit goto_chapter(book, chapter.toInt(), 1);
-                    qDebug() << QString("goto_chapter(%1, %2, %3)")
-                                    .arg(book)
-                                    .arg(chapter)
-                                    .arg(1);
+                    // qDebug() << QString("goto_chapter(%1, %2, %3)")
+                    //                 .arg(book)
+                    //                 .arg(chapter)
+                    //                 .arg(1);
                 }
             });
 

@@ -57,14 +57,16 @@ void Loader::load_books()
             html.append("<hr>");
             line_inserted = true;
         }
-        html.append(QString("<h1 align=\"center\"><a href=\"%1\">%1</a></h1>")
-                        .arg(book));
+        html.append(
+            QString(
+                "<h1 align=\"center\"><a href=\"%1\" name=\"%1\">%1</a></h1>")
+                .arg(book));
         chapters.push_back(query.value(3).toInt());
     }
     // QThread::sleep(1);
     ever_emit_books_loaded = true;
     emit books_loaded(html, books, chapters);
-    qDebug() << "Emit books loaded";
+    // qDebug() << "Emit books loaded";
 }
 
 void Loader::finding_max_verse(const QString &book, int chapter)
@@ -122,24 +124,29 @@ void Loader::load_chapter(const QString &book, int chapter)
             }
             html.append(hdg);
             prev_hdg = hdg;
-            auto crossref{query.value(2).toString().trimmed().split(", ")};
-            if (!crossref.front().isEmpty())
+            auto crossrefs{
+                query.value(2).toString().split(',', Qt::SkipEmptyParts)};
+            // qDebug() << crossrefs;
+            if (!crossrefs.isEmpty())
             {
-                for (auto &a : crossref)
+                for (auto &crossref : crossrefs)
                 {
-                    if (a.contains(':'))
+                    crossref = crossref.trimmed();
+                    if (crossref.contains(':'))
                     {
-                        a = QString("<a href=\"%2\">%1</a>")
-                                .arg(a)
-                                .arg(a.replace(QRegularExpression(" +(\\d+):"),
-                                               "/\\1/"));
+                        crossref =
+                            QString("<a href=\"%2\">%1</a>")
+                                .arg(crossref)
+                                .arg(crossref.replace(
+                                    QRegularExpression(" +(\\d+):"), "/\\1/"));
                     }
                     else
                     {
-                        a = QString("<a href=\"%2\">%1</a>")
-                                .arg(a)
-                                .arg(a.replace(QRegularExpression(" +(\\d+)"),
-                                               "/\\1"));
+                        crossref =
+                            QString("<a href=\"%2\">%1</a>")
+                                .arg(crossref)
+                                .arg(crossref.replace(
+                                    QRegularExpression(" +(\\d+)"), "/\\1"));
                     }
                     // qDebug() << QString("a: %1").arg(a);
                 }
@@ -152,7 +159,7 @@ void Loader::load_chapter(const QString &book, int chapter)
                         </td>
                     </tr>
                 )")
-                                .arg(crossref.join(", ")));
+                                .arg(crossrefs.join(", ")));
             }
             html.append("<tr></tr>");
         }
@@ -505,8 +512,8 @@ QString Loader::format_link(const QString &href, const QString &content) const
 
     // qDebug() << href;
     // qDebug() << book_match;
-    qDebug() << full_book;
-    qDebug() << chapters_verses;
+    // qDebug() << full_book;
+    // qDebug() << chapters_verses;
 
     QStringList links;
     QString curr_chap;

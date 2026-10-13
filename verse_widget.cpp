@@ -28,9 +28,9 @@ VerseWidget::VerseWidget()
                 auto strong{href_str_lst[1]};
 
                 emit go_to(language, strong.toInt());
-                qDebug() << QString("VerseWidget::go_to(%1, %2)")
-                                .arg(language)
-                                .arg(strong);
+                // qDebug() << QString("VerseWidget::go_to(%1, %2)")
+                //                 .arg(language)
+                //                 .arg(strong);
             });
     layout.addWidget(&title_bar);
     layout.addWidget(&text_browser);

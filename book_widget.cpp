@@ -91,6 +91,11 @@ int BookWidget::chapter(const QString &book)
     return chapters.at(it - books.begin());
 }
 
+void BookWidget::scroll_to_book(const QString &book)
+{
+    text_browser.scrollToAnchor(book);
+}
+
 void BookWidget::keyPressEvent(QKeyEvent *event)
 {
     switch (event->key())

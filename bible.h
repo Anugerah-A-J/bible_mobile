@@ -43,6 +43,7 @@ private:
     Loader loader;
 
     bool ever_set_contents_margin;
+    bool ever_show_chapter_widget;
 
     static constexpr auto max_nav_stack_count{9};
     std::vector<QStringList> titles;

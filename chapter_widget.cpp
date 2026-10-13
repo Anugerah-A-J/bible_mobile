@@ -54,19 +54,17 @@ ChapterWidget::ChapterWidget()
             [this](const QUrl &href)
             {
                 auto href_str{href.toString()};
-                qDebug() << QString("link clicked: %1").arg(href_str);
+                // qDebug() << QString("link clicked: %1").arg(href_str);
                 if (href_str.contains("translation"))
                 {
-                    // QDesktopServices::openUrl(href);
                     auto href_str_lst{href_str.split("/")};
                     auto book{href_str_lst[1]};
                     auto chapter{href_str_lst[2].toInt()};
                     auto verse{href_str_lst[3].toInt()};
-                    emit goto_verse(book, chapter, verse);
+                    emit load_verse(book, chapter, verse);
                 }
                 else
                 {
-                    // stack();
                     auto href_str_lst{href_str.split("/")};
 
                     auto book{href_str_lst[0]};
@@ -77,28 +75,28 @@ ChapterWidget::ChapterWidget()
                     {
                         auto verse{href_str_lst[2]};
                         verse.remove(QRegularExpression("–.*"));
-                        emit goto_chapter(book, chapter.toInt(), verse.toInt());
-                        qDebug() << QString("goto_chapter(%1, %2, %3)")
-                                        .arg(book)
-                                        .arg(chapter)
-                                        .arg(verse);
+                        emit go_to(book, chapter.toInt(), verse.toInt());
+                        // qDebug() << QString("go_to(%1, %2, %3)")
+                        //                 .arg(book)
+                        //                 .arg(chapter)
+                        //                 .arg(verse);
                     }
                     else
                     {
-                        emit goto_chapter(book, chapter.toInt(), 1);
-                        qDebug() << QString("goto_chapter(%1, %2, %3)")
-                                        .arg(book)
-                                        .arg(chapter)
-                                        .arg(1);
+                        emit go_to(book, chapter.toInt(), 1);
+                        // qDebug() << QString("go_to(%1, %2, %3)")
+                        //                 .arg(book)
+                        //                 .arg(chapter)
+                        //                 .arg(1);
                     }
                 }
             });
 
     connect(&book_button, &RichTextButton::clicked,
-            [this]() { emit choose_book(); });
+            [this]() { emit change_book(); });
 
     connect(&chapter_button, &RichTextButton::clicked,
-            [this]() { emit choose_chapter(); });
+            [this]() { emit change_chapter(); });
 
     prev_button.setPixmap(prev_pixmap);
     connect(&prev_button, &RichTextButton::clicked,
@@ -214,7 +212,8 @@ void ChapterWidget::fill_trigger_vscrollbar_value()
                 hdg.emplace_back(anchor_name);
                 auto emplaced{hdg_vscrollbar_value.emplace_back(
                     rect_for_position(doc, block.position()).top())};
-                qDebug() << QString("%1 at %2").arg(anchor_name).arg(emplaced);
+                // qDebug() << QString("%1 at
+                // %2").arg(anchor_name).arg(emplaced);
             }
             continue;
         }
@@ -235,8 +234,9 @@ void ChapterWidget::fill_trigger_vscrollbar_value()
                     hdg.emplace_back(anchor_name);
                     auto emplaced{hdg_vscrollbar_value.emplace_back(
                         rect_for_position(doc, fragment.position()).top())};
-                    qDebug()
-                        << QString("%1 at %2").arg(anchor_name).arg(emplaced);
+                    // qDebug()
+                    //     << QString("%1 at
+                    //     %2").arg(anchor_name).arg(emplaced);
                 }
             }
         }

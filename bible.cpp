@@ -2,11 +2,12 @@
 
 #include <QKeyEvent>
 #include <QMessageBox>
+#include <QRegularExpression>
 #include <QWindow>
 
 Bible::Bible()
     : loading_label{"<h1 align=\"center\">Loading...<h1>"},
-      ever_set_contents_margin{false}
+      ever_set_contents_margin{false}, ever_show_chapter_widget{false}
 {
     titles.reserve(max_nav_stack_count);
     htmls.reserve(max_nav_stack_count);
@@ -25,13 +26,25 @@ Bible::Bible()
     connect(&loader, &Loader::books_loaded, this,
             &Bible::books_loaded); // use lambda as slot doesnt work here
 
-    connect(&book_widget, &BookWidget::go_back, this, &Bible::exit);
+    connect(&book_widget, &BookWidget::go_back,
+            [this]()
+            {
+                if (!ever_show_chapter_widget)
+                {
+                    exit();
+                }
+                else
+                {
+                    setCurrentWidget(&chapter_widget);
+                }
+            });
 
     connect(&book_widget, &BookWidget::book_chosen,
             [this](const QString &book)
             {
                 numpad_widget.set_book(book);
                 setCurrentWidget(&numpad_widget);
+                ever_show_chapter_widget = true;
             });
 
     connect(&numpad_widget, &NumpadWidget::go_back,
@@ -57,29 +70,30 @@ Bible::Bible()
     connect(&loader, &Loader::chapter_loaded, this,
             &Bible::chapter_loaded); // use lambda as slot doesnt work here
 
-    connect(&chapter_widget, &ChapterWidget::choose_book,
+    connect(&chapter_widget, &ChapterWidget::change_book,
             [this]() { setCurrentWidget(&book_widget); });
 
-    connect(&chapter_widget, &ChapterWidget::choose_chapter,
+    connect(&chapter_widget, &ChapterWidget::change_chapter,
             [this]() { setCurrentWidget(&numpad_widget); });
 
     connect(&chapter_widget, &ChapterWidget::go_back, this,
             &Bible::pop_nav_stack);
 
-    connect(&chapter_widget, &ChapterWidget::goto_chapter, &loader,
+    connect(&chapter_widget, &ChapterWidget::go_to, &loader,
             &Loader::load_chapter);
-    connect(&chapter_widget, &ChapterWidget::goto_chapter,
+    connect(&chapter_widget, &ChapterWidget::go_to,
             [this](const QString &book, int chapter, int scroll_to_verse)
             {
                 setCurrentWidget(&loading_label);
                 push_nav_stack(chapter_widget);
                 chapter_widget.prepare_for_loading(book, chapter,
                                                    scroll_to_verse);
+                book_widget.scroll_to_book(book);
             });
 
-    connect(&chapter_widget, &ChapterWidget::goto_verse, &loader,
+    connect(&chapter_widget, &ChapterWidget::load_verse, &loader,
             &Loader::load_verse);
-    connect(&chapter_widget, &ChapterWidget::goto_verse,
+    connect(&chapter_widget, &ChapterWidget::load_verse,
             [this](const QString &book, int chapter, int verse)
             {
                 setCurrentWidget(&loading_label);
@@ -129,12 +143,12 @@ Bible::~Bible()
 
 void Bible::keyPressEvent(QKeyEvent *event)
 {
-    switch (event->key())
-    {
-    case Qt::Key_Back:
-        exit();
-        break;
-    }
+    // switch (event->key())
+    // {
+    // case Qt::Key_Back:
+    //     exit();
+    //     break;
+    // }
 }
 
 void Bible::showEvent(QShowEvent *event) { set_contents_margin(); }
@@ -222,12 +236,20 @@ void Bible::push_nav_stack(NavStackedWidget &nav_stacked_widget)
 
 void Bible::pop_nav_stack()
 {
-    if (!titles.empty() && !htmls.empty() && !vscrollbar_values.empty() &&
-        !nav_stacked_widgets.empty())
+    if (!htmls.empty())
     {
         nav_stacked_widgets.back()->reload(titles.back(), htmls.back(),
                                            vscrollbar_values.back());
         setCurrentWidget(nav_stacked_widgets.back());
+        auto chapter_widget{
+            dynamic_cast<ChapterWidget *>(nav_stacked_widgets.back())};
+        if (chapter_widget)
+        {
+            auto book{
+                titles.back().front().remove(QRegularExpression("<[^>]*>"))};
+            qDebug() << book;
+            book_widget.scroll_to_book(book);
+        }
         titles.pop_back();
         htmls.pop_back();
         vscrollbar_values.pop_back();
