@@ -15,10 +15,18 @@ public:
     static void set_book(const QString &book);
     void set_max_verse(int);
 
+    void choose_chapter_and_verse();
+    void change_chapter();
+    void scroll_to();
+
 signals:
-    void go_back();
-    void goto_verse_mode(const QString &book, int chapter);
-    void go_next(const QString &book, int chapter, int verse);
+    void go_to_verse_mode(const QString &book, int chapter);
+    void go_to(const QString &book, int chapter, int verse);
+    void go_back_from_choose_chapter_and_verse();
+    void go_back_from_change_chapter();
+    void go_back_from_scroll_to();
+    void go_to_chapter(int chapter);
+    void scroll_to_verse(int verse);
 
 private:
     void keyPressEvent(QKeyEvent *event) override;
@@ -49,6 +57,12 @@ private:
         verse
     } mode;
     inline static NumpadWidget *instance{};
+    enum class Purpose
+    {
+        choose_chapter_and_verse,
+        change_chapter,
+        scroll_to
+    } purpose;
 };
 
 #endif

@@ -24,12 +24,18 @@ public:
     QString html() const override;
     int vscrollbar_value() const override;
 
+    QString get_book() const;
+    QString get_chapter() const;
+
+    void scroll_to(int verse);
+
 signals:
     void go_back();
     void go_to(const QString &book, int chapter, int scroll_to_verse);
     void load_verse(const QString &book, int chapter, int verse);
     void change_book();
     void change_chapter();
+    void change_verse();
 
 private:
     void keyPressEvent(QKeyEvent *event) override;
@@ -53,11 +59,15 @@ private:
     QHBoxLayout bottom_hbox_layout;
     QPixmap prev_pixmap;
     QPixmap next_pixmap;
+    QPixmap scroll_to_pixmap;
     RichTextButton prev_button;
-    QLabel dummy;
+    RichTextButton scroll_to_button;
     RichTextButton next_button;
+    std::array<QLabel, 2> dummies; // to enlarge the height of the three buttons
 
     int scroll_to_verse;
+    QString book;
+    QString chapter;
 };
 
 #endif

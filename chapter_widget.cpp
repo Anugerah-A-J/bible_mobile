@@ -1,5 +1,5 @@
 #include "chapter_widget.h"
-// #include "book_widget.h"
+#include "book_widget.h"
 // #include "numpad_widget.h"
 
 #include <QAbstractTextDocumentLayout>
@@ -16,8 +16,13 @@ ChapterWidget::ChapterWidget()
           ":/icon/arrow_back_24dp_CCCCCC_FILL0_wght400_GRAD0_opsz24.svg"},
       next_pixmap{
           ":/icon/arrow_forward_24dp_CCCCCC_FILL0_wght400_GRAD0_opsz24.svg"},
-      dummy{"<h1></h1>"}
+      scroll_to_pixmap{
+          ":/icon/my_location_24dp_CCCCCC_FILL1_wght400_GRAD0_opsz24.svg"}
 {
+    for (auto &dummy : dummies)
+    {
+        dummy.setText("<h1></h1>");
+    }
     text_browser.verticalScrollBar()->setDisabled(true);
     text_browser.horizontalScrollBar()->setDisabled(true);
     QScroller::grabGesture(text_browser.viewport(),
@@ -102,32 +107,35 @@ ChapterWidget::ChapterWidget()
     connect(&prev_button, &RichTextButton::clicked,
             [this]()
             {
-                // auto book{books.back()};
-                // auto chapter{chapters.back()};
-                // if (BookWidget::prev(book, chapter))
-                // {
-                //     stack();
-                //     emit go_to(book, chapter, 1);
-                // }
+                auto book{this->book};
+                auto chapter{this->chapter.toInt()};
+                if (BookWidget::prev(book, chapter))
+                {
+                    emit go_to(book, chapter, 1);
+                }
             });
+    scroll_to_button.setPixmap(scroll_to_pixmap);
+    connect(&scroll_to_button, &RichTextButton::clicked,
+            [this]() { emit change_verse(); });
     next_button.setPixmap(next_pixmap);
     connect(&next_button, &RichTextButton::clicked,
             [this]()
             {
-                // auto book{books.back()};
-                // auto chapter{chapters.back()};
-                // if (BookWidget::next(book, chapter))
-                // {
-                //     stack();
-                //     emit go_to(book, chapter, 1);
-                // }
+                auto book{this->book};
+                auto chapter{this->chapter.toInt()};
+                if (BookWidget::next(book, chapter))
+                {
+                    emit go_to(book, chapter, 1);
+                }
             });
 
     top_hbox_layout.addWidget(&book_button);
     top_hbox_layout.addWidget(&chapter_button);
 
     bottom_hbox_layout.addWidget(&prev_button, 1);
-    bottom_hbox_layout.addWidget(&dummy);
+    bottom_hbox_layout.addWidget(&dummies.front());
+    bottom_hbox_layout.addWidget(&scroll_to_button, 1);
+    bottom_hbox_layout.addWidget(&dummies.back());
     bottom_hbox_layout.addWidget(&next_button, 1);
 
     layout.addLayout(&top_hbox_layout);
@@ -144,6 +152,8 @@ void ChapterWidget::prepare_for_loading(const QString &book, int chapter,
     book_button.setText(QString("<h1 align=\"center\">%1</h1>").arg(book));
     chapter_button.setText(
         QString("<h1 align=\"center\">%1</h1>").arg(chapter));
+    this->book    = book;
+    this->chapter = QString::number(chapter);
 }
 
 void ChapterWidget::load(const QString &html)
@@ -169,6 +179,8 @@ void ChapterWidget::reload(const QStringList &titles, const QString &html,
     hdg.clear();
     hdg_vscrollbar_value.clear();
     hdg_label.hide();
+    book    = book_button.text().remove(QRegularExpression("<[^>]*>"));
+    chapter = chapter_button.text().remove(QRegularExpression("<[^>]*>"));
 }
 
 QStringList ChapterWidget::titles() const
@@ -181,6 +193,15 @@ QString ChapterWidget::html() const { return text_browser.toHtml(); }
 int ChapterWidget::vscrollbar_value() const
 {
     return text_browser.verticalScrollBar()->value();
+}
+
+QString ChapterWidget::get_book() const { return book; }
+
+QString ChapterWidget::get_chapter() const { return chapter; }
+
+void ChapterWidget::scroll_to(int verse)
+{
+    text_browser.scrollToAnchor(QString::number(verse));
 }
 
 void ChapterWidget::keyPressEvent(QKeyEvent *event)

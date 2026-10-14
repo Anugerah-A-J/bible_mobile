@@ -8,8 +8,7 @@ NumpadWidget::NumpadWidget()
     : input{"<h1></h1>"},
       done_pixmap{":/icon/check_24dp_75FB4C_FILL0_wght400_GRAD0_opsz24.svg"},
       backspace_pixmap{
-          ":/icon/backspace_24dp_EA3323_FILL1_wght400_GRAD0_opsz24.svg"},
-      mode{Mode::chapter}
+          ":/icon/backspace_24dp_EA3323_FILL1_wght400_GRAD0_opsz24.svg"}
 {
     layout.addStretch(1);
     // setStyleSheet("border: 1px solid red;");
@@ -60,30 +59,49 @@ NumpadWidget::NumpadWidget()
     connect(&done_key, &RichTextButton::clicked,
             [this]()
             {
-                switch (mode)
+                switch (purpose)
                 {
-                case Mode::chapter:
+                case Purpose::choose_chapter_and_verse:
+                    switch (mode)
+                    {
+                    case Mode::chapter:
+                        chapter = 1;
+                        if (!input_text.isEmpty())
+                        {
+                            chapter =
+                                std::clamp(input_text.toInt(), 1, max_chapter);
+                        }
+                        input_text.clear();
+                        input.setText(QString("<h1>%1</h1>").arg(input_text));
+                        emit go_to_verse_mode(book, chapter);
+                        break;
+                    case Mode::verse:
+                        verse = 1;
+                        if (!input_text.isEmpty())
+                        {
+                            verse =
+                                std::clamp(input_text.toInt(), 1, max_verse);
+                        }
+                        emit go_to(book, chapter, verse);
+                        break;
+                    }
+                    break;
+                case Purpose::change_chapter:
                     chapter = 1;
                     if (!input_text.isEmpty())
                     {
                         chapter =
                             std::clamp(input_text.toInt(), 1, max_chapter);
                     }
-                    emit goto_verse_mode(book, chapter);
+                    emit go_to_chapter(chapter);
                     break;
-                case Mode::verse:
+                case Purpose::scroll_to:
                     verse = 1;
                     if (!input_text.isEmpty())
                     {
                         verse = std::clamp(input_text.toInt(), 1, max_verse);
                     }
-                    prompt.setText(QString("<h1>%1 (1 to %2)</h1>")
-                                       .arg(book)
-                                       .arg(max_chapter));
-                    input_text.clear();
-                    input.setText(QString("<h1>%1</h1>").arg(input_text));
-                    mode = Mode::chapter;
-                    emit go_next(book, chapter, verse);
+                    emit scroll_to_verse(verse);
                     break;
                 }
             });
@@ -113,9 +131,31 @@ void NumpadWidget::set_max_verse(int max_verse)
                        .arg(book)
                        .arg(chapter)
                        .arg(max_verse));
-    input_text.clear();
-    input.setText(QString("<h1>%1</h1>").arg(input_text));
     mode = Mode::verse;
+}
+
+void NumpadWidget::choose_chapter_and_verse()
+{
+    input_text.clear();
+    input.setText(QString("<h1>%1</h1>").arg(instance->input_text));
+    purpose = Purpose::choose_chapter_and_verse;
+    mode    = Mode::chapter;
+}
+
+void NumpadWidget::change_chapter()
+{
+    input_text.clear();
+    input.setText(QString("<h1>%1</h1>").arg(instance->input_text));
+    purpose = Purpose::change_chapter;
+    mode    = Mode::chapter;
+}
+
+void NumpadWidget::scroll_to()
+{
+    input_text.clear();
+    input.setText(QString("<h1>%1</h1>").arg(instance->input_text));
+    purpose = Purpose::scroll_to;
+    mode    = Mode::verse;
 }
 
 void NumpadWidget::keyPressEvent(QKeyEvent *event)
@@ -123,19 +163,29 @@ void NumpadWidget::keyPressEvent(QKeyEvent *event)
     switch (event->key())
     {
     case Qt::Key_Back:
-        switch (mode)
+        switch (purpose)
         {
-        case Mode::chapter:
-            input_text.clear();
-            input.setText(QString("<h1>%1</h1>").arg(input_text));
-            emit go_back();
+        case Purpose::choose_chapter_and_verse:
+            switch (mode)
+            {
+            case Mode::chapter:
+                emit go_back_from_choose_chapter_and_verse();
+                break;
+            case Mode::verse:
+                prompt.setText(QString("<h1>%1 (1 to %2)</h1>")
+                                   .arg(book)
+                                   .arg(max_chapter));
+                input_text.clear();
+                input.setText(QString("<h1>%1</h1>").arg(input_text));
+                mode = Mode::chapter;
+                break;
+            }
             break;
-        case Mode::verse:
-            prompt.setText(
-                QString("<h1>%1 (1 to %2)</h1>").arg(book).arg(max_chapter));
-            input_text.clear();
-            input.setText(QString("<h1>%1</h1>").arg(input_text));
-            mode = Mode::chapter;
+        case Purpose::change_chapter:
+            emit go_back_from_change_chapter();
+            break;
+        case Purpose::scroll_to:
+            emit go_back_from_scroll_to();
             break;
         }
         break;

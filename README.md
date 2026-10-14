@@ -65,12 +65,12 @@ weird bug: pressing back key at book widget triggers exit. This only happens whe
     [x] from chapter widget stack change
     [x] refining exit way
     [x] 2nd crossref not working
-    [ ] from prev and next button
-    [ ] from word widget go_to
-[ ] update numpad widget book when book changed
+    [x] from prev and next button
+    [x] from word widget go_to
+[x] update numpad widget book when book changed
+[-] add change verse button
 [ ] update numpad widget chapter when chapter changed
 [ ] goto verse from word widget not validated so its possible to load nothing
-[ ] add change verse button
 
 Implements current verse bar using anchorat. The problems are:
 

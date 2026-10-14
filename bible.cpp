@@ -43,29 +43,44 @@ Bible::Bible()
             [this](const QString &book)
             {
                 numpad_widget.set_book(book);
+                numpad_widget.choose_chapter_and_verse();
                 setCurrentWidget(&numpad_widget);
                 ever_show_chapter_widget = true;
             });
 
-    connect(&numpad_widget, &NumpadWidget::go_back,
+    connect(&numpad_widget,
+            &NumpadWidget::go_back_from_choose_chapter_and_verse,
             [this]() { setCurrentWidget(&book_widget); });
+    connect(&numpad_widget, &NumpadWidget::go_back_from_change_chapter,
+            [this]() { setCurrentWidget(&chapter_widget); });
+    connect(&numpad_widget, &NumpadWidget::go_back_from_scroll_to,
+            [this]() { setCurrentWidget(&chapter_widget); });
 
-    connect(&numpad_widget, &NumpadWidget::goto_verse_mode,
+    connect(&numpad_widget, &NumpadWidget::go_to_verse_mode,
             [this]() { setCurrentWidget(&loading_label); });
-    connect(&numpad_widget, &NumpadWidget::goto_verse_mode, &loader,
+    connect(&numpad_widget, &NumpadWidget::go_to_verse_mode, &loader,
             &Loader::finding_max_verse);
 
     connect(&loader, &Loader::max_verse_found, this,
             &Bible::max_verse_found); // use lambda as slot doesnt work here
 
-    connect(&numpad_widget, &NumpadWidget::go_next, this,
+    connect(&numpad_widget, &NumpadWidget::go_to, this,
             [this](const QString &book, int chapter, int verse)
             {
                 setCurrentWidget(&loading_label);
                 chapter_widget.prepare_for_loading(book, chapter, verse);
             });
-    connect(&numpad_widget, &NumpadWidget::go_next, &loader,
+    connect(&numpad_widget, &NumpadWidget::go_to, &loader,
             &Loader::load_chapter);
+
+    // connect(&numpad_widget, &NumpadWidget::go_to_chapter);
+
+    connect(&numpad_widget, &NumpadWidget::scroll_to_verse,
+            [this](int verse)
+            {
+                chapter_widget.scroll_to(verse);
+                setCurrentWidget(&chapter_widget);
+            });
 
     connect(&loader, &Loader::chapter_loaded, this,
             &Bible::chapter_loaded); // use lambda as slot doesnt work here
@@ -74,7 +89,14 @@ Bible::Bible()
             [this]() { setCurrentWidget(&book_widget); });
 
     connect(&chapter_widget, &ChapterWidget::change_chapter,
-            [this]() { setCurrentWidget(&numpad_widget); });
+            [this]()
+            {
+                numpad_widget.change_chapter();
+                setCurrentWidget(&numpad_widget);
+            });
+
+    // connect(&chapter_widget, &ChapterWidget::change_verse,
+    //         [this]() { setCurrentWidget(&loading_label); });
 
     connect(&chapter_widget, &ChapterWidget::go_back, this,
             &Bible::pop_nav_stack);
@@ -89,6 +111,7 @@ Bible::Bible()
                 chapter_widget.prepare_for_loading(book, chapter,
                                                    scroll_to_verse);
                 book_widget.scroll_to_book(book);
+                numpad_widget.set_book(book);
             });
 
     connect(&chapter_widget, &ChapterWidget::load_verse, &loader,
@@ -124,10 +147,13 @@ Bible::Bible()
     connect(&word_widget, &WordWidget::goto_chapter,
             [this](const QString &book, int chapter, int scroll_to_verse)
             {
-                setCurrentWidget(&loading_label);
-                push_nav_stack(word_widget);
-                chapter_widget.prepare_for_loading(book, chapter,
-                                                   scroll_to_verse);
+                emit chapter_widget.go_to(book, chapter, scroll_to_verse);
+                // setCurrentWidget(&loading_label);
+                // push_nav_stack(word_widget);
+                // chapter_widget.prepare_for_loading(book, chapter,
+                //                                    scroll_to_verse);
+                // book_widget.scroll_to_book(book);
+                // numpad_widget.set_book(book);
             });
 
     connect(&loader_thread, &QThread::started, &loader, &Loader::load_books);
@@ -245,10 +271,10 @@ void Bible::pop_nav_stack()
             dynamic_cast<ChapterWidget *>(nav_stacked_widgets.back())};
         if (chapter_widget)
         {
-            auto book{
-                titles.back().front().remove(QRegularExpression("<[^>]*>"))};
+            auto book{chapter_widget->get_book()};
             qDebug() << book;
             book_widget.scroll_to_book(book);
+            numpad_widget.set_book(book);
         }
         titles.pop_back();
         htmls.pop_back();
