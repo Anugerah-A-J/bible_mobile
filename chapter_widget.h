@@ -33,9 +33,11 @@ signals:
     void go_back();
     void go_to(const QString &book, int chapter, int scroll_to_verse);
     void load_verse(const QString &book, int chapter, int verse);
-    void change_book();
-    void change_chapter();
-    void change_verse();
+    void change_book(const QString &current_book);
+    void change_chapter(const QString &current_book, int current_chapter,
+                        int max_chapter);
+    void change_verse(const QString &current_book, int current_chapter,
+                      int max_verse);
 
 private:
     void keyPressEvent(QKeyEvent *event) override;
