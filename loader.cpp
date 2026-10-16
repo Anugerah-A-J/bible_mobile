@@ -204,8 +204,22 @@ void Loader::load_chapter(const QString &book, int chapter)
                     .arg(footnote));
         }
     }
+    if (prev_verse == 0)
+    {
+        html.append(QString(R"(
+            <tr>
+                <td colspan="2">
+                    <h1 align="center">
+                        Can't found verses for %1 %2
+                    </h1>
+                </td>
+            </tr>
+            )")
+                        .arg(book)
+                        .arg(chapter));
+    }
     html.append("</tr></table>");
-    emit chapter_loaded(html);
+    emit chapter_loaded(html, prev_verse);
 }
 
 void Loader::load_verse(const QString &book, int chapter, int verse)

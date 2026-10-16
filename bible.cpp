@@ -43,41 +43,40 @@ Bible::Bible()
             [this](const QString &book)
             {
                 numpad_widget.set_book(book);
-                numpad_widget.choose_chapter_and_verse();
+                numpad_widget.pick_chapter_and_verse_1();
                 setCurrentWidget(&numpad_widget);
                 ever_show_chapter_widget = true;
             });
 
-    connect(&numpad_widget,
-            &NumpadWidget::go_back_from_choose_chapter_and_verse,
+    connect(&numpad_widget, &NumpadWidget::go_back_from_pick_chapter_and_verse,
             [this]() { setCurrentWidget(&book_widget); });
-    connect(&numpad_widget, &NumpadWidget::go_back_from_change_chapter,
+    connect(&numpad_widget, &NumpadWidget::go_back_from_pick_chapter,
             [this]() { setCurrentWidget(&chapter_widget); });
-    connect(&numpad_widget, &NumpadWidget::go_back_from_scroll_to,
+    connect(&numpad_widget, &NumpadWidget::go_back_from_pick_verse,
             [this]() { setCurrentWidget(&chapter_widget); });
 
-    connect(&numpad_widget, &NumpadWidget::go_to_verse_mode,
+    connect(&numpad_widget, &NumpadWidget::pick_chapter_and_verse_2,
             [this]() { setCurrentWidget(&loading_label); });
-    connect(&numpad_widget, &NumpadWidget::go_to_verse_mode, &loader,
+    connect(&numpad_widget, &NumpadWidget::pick_chapter_and_verse_2, &loader,
             &Loader::finding_max_verse);
 
     connect(&loader, &Loader::max_verse_found, this,
             &Bible::max_verse_found); // use lambda as slot doesnt work here
 
-    connect(&numpad_widget, &NumpadWidget::go_to, this,
+    connect(&numpad_widget, &NumpadWidget::chapter_and_verse_picked, this,
             [this](const QString &book, int chapter, int verse)
             {
                 setCurrentWidget(&loading_label);
                 chapter_widget.prepare_for_loading(book, chapter, verse);
             });
-    connect(&numpad_widget, &NumpadWidget::go_to, &loader,
+    connect(&numpad_widget, &NumpadWidget::chapter_and_verse_picked, &loader,
             &Loader::load_chapter);
 
     connect(
-        &numpad_widget, &NumpadWidget::go_to_chapter, [this](int chapter)
+        &numpad_widget, &NumpadWidget::chapter_picked, [this](int chapter)
         { emit chapter_widget.go_to(chapter_widget.get_book(), chapter, 1); });
 
-    connect(&numpad_widget, &NumpadWidget::scroll_to_verse,
+    connect(&numpad_widget, &NumpadWidget::verse_picked,
             [this](int verse)
             {
                 chapter_widget.scroll_to(verse);
@@ -88,27 +87,30 @@ Bible::Bible()
             &Bible::chapter_loaded); // use lambda as slot doesnt work here
 
     connect(&chapter_widget, &ChapterWidget::change_book,
-            [this]()
+            [this](const QString &current_book)
             {
-                book_widget.scroll_to_book(book);
+                book_widget.scroll_to_book(current_book);
                 setCurrentWidget(&book_widget);
             });
 
     connect(&chapter_widget, &ChapterWidget::change_chapter,
-            [this]()
+            [this](const QString &current_book)
             {
-                numpad_widget.change_chapter();
-                numpad_widget.set_book();
+                numpad_widget.pick_chapter();
+                numpad_widget.set_book(current_book);
                 setCurrentWidget(&numpad_widget);
             });
 
-    connect(&chapter_widget, &ChapterWidget::change_verse,
-            [this]()
-            {
-                numpad_widget.scroll_to();
-                numpad_widget.set_max_verse();
-                setCurrentWidget(&numpad_widget);
-            });
+    connect(
+        &chapter_widget, &ChapterWidget::change_verse,
+        [this](const QString &current_book, int current_chapter, int max_verse)
+        {
+            numpad_widget.pick_verse();
+            numpad_widget.set_book(current_book);
+            numpad_widget.set_chapter(current_chapter);
+            numpad_widget.set_max_verse(max_verse);
+            setCurrentWidget(&numpad_widget);
+        });
 
     connect(&chapter_widget, &ChapterWidget::go_back, this,
             &Bible::pop_nav_stack);
@@ -152,9 +154,8 @@ Bible::Bible()
 
     connect(&word_widget, &WordWidget::go_back, this, &Bible::pop_nav_stack);
 
-    connect(&word_widget, &WordWidget::goto_chapter, &loader,
-            &Loader::load_chapter);
-    connect(&word_widget, &WordWidget::goto_chapter,
+    connect(&word_widget, &WordWidget::go_to, &loader, &Loader::load_chapter);
+    connect(&word_widget, &WordWidget::go_to,
             [this](const QString &book, int chapter, int scroll_to_verse)
             { emit chapter_widget.go_to(book, chapter, scroll_to_verse); });
 
@@ -207,9 +208,9 @@ void Bible::max_verse_found(int max_verse)
     setCurrentWidget(&numpad_widget);
 }
 
-void Bible::chapter_loaded(const QString &html)
+void Bible::chapter_loaded(const QString &html, int max_verse)
 {
-    chapter_widget.load(html);
+    chapter_widget.load(html, max_verse);
     setCurrentWidget(&chapter_widget);
 }
 

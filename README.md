@@ -69,7 +69,8 @@ weird bug: pressing back key at book widget triggers exit. This only happens whe
     [x] from word widget go_to
 [x] update numpad widget book when book changed
 [-] add change verse button
-[ ] update numpad widget chapter when chapter changed
+[x] update numpad widget and book widget only right before entering them
+[ ] numpad widget go back still buggy
 [ ] goto verse from word widget not validated so its possible to load nothing
 
 Implements current verse bar using anchorat. The problems are:

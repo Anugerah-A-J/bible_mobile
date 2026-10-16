@@ -16,7 +16,7 @@ public:
 
     void prepare_for_loading(const QString &book, int chapter,
                              int scroll_to_verse);
-    void load(const QString &html);
+    void load(const QString &html, int max_verse);
 
     void reload(const QStringList &titles, const QString &html,
                 int vscrollbar_value) override;
@@ -34,8 +34,7 @@ signals:
     void go_to(const QString &book, int chapter, int scroll_to_verse);
     void load_verse(const QString &book, int chapter, int verse);
     void change_book(const QString &current_book);
-    void change_chapter(const QString &current_book, int current_chapter,
-                        int max_chapter);
+    void change_chapter(const QString &current_book);
     void change_verse(const QString &current_book, int current_chapter,
                       int max_verse);
 
@@ -70,6 +69,7 @@ private:
     int scroll_to_verse;
     QString book;
     QString chapter;
+    int max_verse;
 };
 
 #endif

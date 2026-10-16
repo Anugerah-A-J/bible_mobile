@@ -98,10 +98,10 @@ ChapterWidget::ChapterWidget()
             });
 
     connect(&book_button, &RichTextButton::clicked,
-            [this]() { emit change_book(); });
+            [this]() { emit change_book(book); });
 
     connect(&chapter_button, &RichTextButton::clicked,
-            [this]() { emit change_chapter(); });
+            [this]() { emit change_chapter(book); });
 
     prev_button.setPixmap(prev_pixmap);
     connect(&prev_button, &RichTextButton::clicked,
@@ -116,7 +116,7 @@ ChapterWidget::ChapterWidget()
             });
     scroll_to_button.setPixmap(scroll_to_pixmap);
     connect(&scroll_to_button, &RichTextButton::clicked,
-            [this]() { emit change_verse(); });
+            [this]() { emit change_verse(book, chapter.toInt(), max_verse); });
     next_button.setPixmap(next_pixmap);
     connect(&next_button, &RichTextButton::clicked,
             [this]()
@@ -156,8 +156,9 @@ void ChapterWidget::prepare_for_loading(const QString &book, int chapter,
     this->chapter = QString::number(chapter);
 }
 
-void ChapterWidget::load(const QString &html)
+void ChapterWidget::load(const QString &html, int max_verse)
 {
+    this->max_verse = max_verse;
     text_browser.setHtml(html);
     if (scroll_to_verse != 1)
     {

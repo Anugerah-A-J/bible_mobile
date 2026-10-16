@@ -22,16 +22,16 @@ WordWidget::WordWidget()
                 {
                     auto verse{href_str_lst[2]};
                     verse.remove(QRegularExpression("–.*"));
-                    emit goto_chapter(book, chapter.toInt(), verse.toInt());
-                    // qDebug() << QString("goto_chapter(%1, %2, %3)")
+                    emit go_to(book, chapter.toInt(), verse.toInt());
+                    // qDebug() << QString("go_to(%1, %2, %3)")
                     //                 .arg(book)
                     //                 .arg(chapter)
                     //                 .arg(verse);
                 }
                 else
                 {
-                    emit goto_chapter(book, chapter.toInt(), 1);
-                    // qDebug() << QString("goto_chapter(%1, %2, %3)")
+                    emit go_to(book, chapter.toInt(), 1);
+                    // qDebug() << QString("go_to(%1, %2, %3)")
                     //                 .arg(book)
                     //                 .arg(chapter)
                     //                 .arg(1);

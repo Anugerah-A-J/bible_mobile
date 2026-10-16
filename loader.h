@@ -19,7 +19,7 @@ signals:
     void books_loaded(const QString &html, const std::vector<QString> &books,
                       const std::vector<int> &chapters);
     void max_verse_found(int max_verse);
-    void chapter_loaded(const QString &html);
+    void chapter_loaded(const QString &html, int max_verse);
     void verse_loaded(const QString &html);
     void word_loaded(const QString &title, const QString &html);
 
