@@ -70,6 +70,8 @@ private:
     QString book;
     QString chapter;
     int max_verse;
+    QString
+        current_html; // mandatory because text_browser.toHtml != the real html
 };
 
 #endif

@@ -159,6 +159,7 @@ void ChapterWidget::prepare_for_loading(const QString &book, int chapter,
 void ChapterWidget::load(const QString &html, int max_verse)
 {
     this->max_verse = max_verse;
+    current_html    = html;
     text_browser.setHtml(html);
     if (scroll_to_verse != 1)
     {
@@ -175,6 +176,7 @@ void ChapterWidget::reload(const QStringList &titles, const QString &html,
 {
     book_button.setText(titles.front());
     chapter_button.setText(titles.back());
+    current_html = html;
     text_browser.setHtml(html);
     text_browser.verticalScrollBar()->setValue(vscrollbar_value);
     hdg.clear();
@@ -189,7 +191,7 @@ QStringList ChapterWidget::titles() const
     return {book_button.text(), chapter_button.text()};
 }
 
-QString ChapterWidget::html() const { return text_browser.toHtml(); }
+QString ChapterWidget::html() const { return current_html; }
 
 int ChapterWidget::vscrollbar_value() const
 {
