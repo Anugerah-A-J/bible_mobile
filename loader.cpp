@@ -235,32 +235,65 @@ void Loader::load_verse(const QString &book, int chapter, int verse)
     QString html;
     while (query.next())
     {
-        html.append(QString(R"(
-             <table>
-                <tr>
-                    <td align="left" width="50%">
-                        <a href="%5/%6" style="font-size:x-large; text-decoration:none">
-                            %1
-                        </a>
-                        <br>
-                        <span style="font-size:large; color:gray">
-                            %2<br>%3
-                        </span>
-                    </td>
-                    <td width="50%">
-                        <span style="font-size:x-large">
-                            %4
-                        </span>
-                    </td>
-                </tr>
-            </table>
-        )")
-                        .arg(query.value(0).toString().trimmed())
-                        .arg(query.value(1).toString().trimmed())
-                        .arg(query.value(2).toString().trimmed())
-                        .arg(query.value(3).toString().trimmed())
-                        .arg(query.value(4).toString().trimmed())
-                        .arg(query.value(5).toString().trimmed()));
+        auto language{query.value(4).toString().trimmed()};
+        if (language == "Greek")
+        {
+            html.append(QString(R"(
+                 <table>
+                    <tr>
+                        <td align="left" width="50%">
+                            <a href="%5/%6" style="font-size:x-large; text-decoration:none">
+                                %1
+                            </a>
+                            <br>
+                            <span style="font-size:large; color:gray">
+                                %2<br>%3
+                            </span>
+                        </td>
+                        <td width="50%">
+                            <span style="font-size:x-large">
+                                %4
+                            </span>
+                        </td>
+                    </tr>
+                </table>
+            )")
+                            .arg(query.value(0).toString().trimmed())
+                            .arg(query.value(1).toString().trimmed())
+                            .arg(query.value(2).toString().trimmed())
+                            .arg(query.value(3).toString().trimmed())
+                            .arg(language)
+                            .arg(query.value(5).toString().trimmed()));
+        }
+        else
+        {
+            html.append(QString(R"(
+                 <table>
+                    <tr>
+                        <td width="50%">
+                            <span style="font-size:x-large">
+                                %4
+                            </span>
+                        </td>
+                        <td align="left" width="50%">
+                            <a href="%5/%6" style="font-size:x-large; text-decoration:none">
+                                %1
+                            </a>
+                            <br>
+                            <span style="font-size:large; color:gray">
+                                %2<br>%3
+                            </span>
+                        </td>
+                    </tr>
+                </table>
+            )")
+                            .arg(query.value(0).toString().trimmed())
+                            .arg(query.value(1).toString().trimmed())
+                            .arg(query.value(2).toString().trimmed())
+                            .arg(query.value(3).toString().trimmed())
+                            .arg(language)
+                            .arg(query.value(5).toString().trimmed()));
+        }
     }
     emit verse_loaded(html);
 }

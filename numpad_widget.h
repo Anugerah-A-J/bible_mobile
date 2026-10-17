@@ -15,10 +15,17 @@ public:
     static void set_book(const QString &book);
     void set_max_verse(int);
     void set_chapter(int);
+    void clear_input();
 
-    void pick_chapter_and_verse_1();
-    void pick_chapter();
-    void pick_verse();
+    enum class Mode
+    {
+        pick_chapter_and_verse_1,
+        pick_chapter_and_verse_2,
+        pick_chapter,
+        pick_verse
+    };
+
+    void set_mode(Mode mode);
 
 signals:
     void pick_chapter_and_verse_2(const QString &book, int chapter);
@@ -53,13 +60,7 @@ private:
     int verse;
     int max_verse;
     inline static NumpadWidget *instance{};
-    enum class Mode
-    {
-        pick_chapter_and_verse_1,
-        pick_chapter_and_verse_2,
-        pick_chapter,
-        pick_verse
-    } mode;
+    Mode mode;
 };
 
 #endif

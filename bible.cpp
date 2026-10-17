@@ -43,7 +43,9 @@ Bible::Bible()
             [this](const QString &book)
             {
                 numpad_widget.set_book(book);
-                numpad_widget.pick_chapter_and_verse_1();
+                numpad_widget.clear_input();
+                numpad_widget.set_mode(
+                    NumpadWidget::Mode::pick_chapter_and_verse_1);
                 setCurrentWidget(&numpad_widget);
                 ever_show_chapter_widget = true;
             });
@@ -96,8 +98,9 @@ Bible::Bible()
     connect(&chapter_widget, &ChapterWidget::change_chapter,
             [this](const QString &current_book)
             {
-                numpad_widget.pick_chapter();
                 numpad_widget.set_book(current_book);
+                numpad_widget.clear_input();
+                numpad_widget.set_mode(NumpadWidget::Mode::pick_chapter);
                 setCurrentWidget(&numpad_widget);
             });
 
@@ -105,10 +108,11 @@ Bible::Bible()
         &chapter_widget, &ChapterWidget::change_verse,
         [this](const QString &current_book, int current_chapter, int max_verse)
         {
-            numpad_widget.pick_verse();
             numpad_widget.set_book(current_book);
             numpad_widget.set_chapter(current_chapter);
             numpad_widget.set_max_verse(max_verse);
+            numpad_widget.clear_input();
+            numpad_widget.set_mode(NumpadWidget::Mode::pick_verse);
             setCurrentWidget(&numpad_widget);
         });
 
@@ -143,7 +147,7 @@ Bible::Bible()
 
     connect(&verse_widget, &VerseWidget::go_to, &loader, &Loader::load_word);
     connect(&verse_widget, &VerseWidget::go_to,
-            [this](const QString &language, int strong)
+            [this]()
             {
                 setCurrentWidget(&loading_label);
                 push_nav_stack(verse_widget);

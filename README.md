@@ -60,18 +60,13 @@ weird bug: pressing back key at book widget triggers exit. This only happens whe
     [ ] `<ref='Exo.4.14'>Exo.4:14</ref>` -> `<a href="Exodus/4/14">Exo.4:14</a>`
     [ ] `<ref='Heb.5.4; 7.11; 9.4'>Heb.5:4, 7:11, 9:4</ref>` -> `<a href="Hebrew/5/4">Heb.5.4</a>, <a href="Hebrew/7/11">Heb.7.11</a>, <a href="Hebrew/9/4">Heb.9.4</a>`
     [x] href and content still wrong
-[ ] update book widget when book changed
-    [x] from chapter widget go_to
-    [x] from chapter widget stack change
-    [x] refining exit way
-    [x] 2nd crossref not working
-    [x] from prev and next button
-    [x] from word widget go_to
 [x] update numpad widget book when book changed
-[-] add change verse button
+[x] add change verse button
 [x] update numpad widget and book widget only right before entering them
-[ ] numpad widget go back still buggy
-[ ] goto verse from word widget not validated so its possible to load nothing
+[x] numpad widget go back still buggy
+[x] goto verse from word widget not validated so its possible to load nothing
+[ ] cache chapter widget html like verse widget is necessary
+[ ] cache word widget html like verse widget?
 
 Implements current verse bar using anchorat. The problems are:
 

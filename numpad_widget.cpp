@@ -68,8 +68,8 @@ NumpadWidget::NumpadWidget()
                         chapter =
                             std::clamp(input_text.toInt(), 1, max_chapter);
                     }
-                    input_text.clear();
-                    input.setText(QString("<h1>%1</h1>").arg(input_text));
+                    clear_input();
+                    mode = Mode::pick_chapter_and_verse_2;
                     emit pick_chapter_and_verse_2(book, chapter);
                     break;
                 case Mode::pick_chapter_and_verse_2:
@@ -125,31 +125,17 @@ void NumpadWidget::set_max_verse(int max_verse)
                        .arg(book)
                        .arg(chapter)
                        .arg(max_verse));
-    mode = Mode::pick_chapter_and_verse_2;
 }
 
 void NumpadWidget::set_chapter(int chapter) { this->chapter = chapter; }
 
-void NumpadWidget::pick_chapter_and_verse_1()
+void NumpadWidget::clear_input()
 {
     input_text.clear();
     input.setText(QString("<h1>%1</h1>").arg(instance->input_text));
-    mode = Mode::pick_chapter_and_verse_1;
 }
 
-void NumpadWidget::pick_chapter()
-{
-    input_text.clear();
-    input.setText(QString("<h1>%1</h1>").arg(instance->input_text));
-    mode = Mode::pick_chapter;
-}
-
-void NumpadWidget::pick_verse()
-{
-    input_text.clear();
-    input.setText(QString("<h1>%1</h1>").arg(instance->input_text));
-    mode = Mode::pick_verse;
-}
+void NumpadWidget::set_mode(Mode mode) { this->mode = mode; }
 
 void NumpadWidget::keyPressEvent(QKeyEvent *event)
 {
@@ -164,8 +150,7 @@ void NumpadWidget::keyPressEvent(QKeyEvent *event)
         case Mode::pick_chapter_and_verse_2:
             prompt.setText(
                 QString("<h1>%1 (1 to %2)</h1>").arg(book).arg(max_chapter));
-            input_text.clear();
-            input.setText(QString("<h1>%1</h1>").arg(input_text));
+            clear_input();
             mode = Mode::pick_chapter_and_verse_1;
             break;
         case Mode::pick_chapter:
