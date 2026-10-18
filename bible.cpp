@@ -47,7 +47,6 @@ Bible::Bible()
                 numpad_widget.set_mode(
                     NumpadWidget::Mode::pick_chapter_and_verse_1);
                 setCurrentWidget(&numpad_widget);
-                ever_show_chapter_widget = true;
             });
 
     connect(&numpad_widget, &NumpadWidget::go_back_from_pick_chapter_and_verse,
@@ -70,6 +69,7 @@ Bible::Bible()
             {
                 setCurrentWidget(&loading_label);
                 chapter_widget.prepare_for_loading(book, chapter, verse);
+                ever_show_chapter_widget = true;
             });
     connect(&numpad_widget, &NumpadWidget::chapter_and_verse_picked, &loader,
             &Loader::load_chapter);

@@ -22,21 +22,6 @@ NumpadWidget::NumpadWidget()
     {
         num_key.at(i).setText(QString("<h1>%1</h1>").arg(i));
 
-        if (i != 0)
-        {
-            // i % 3 = 1 -> col = 1
-            // i % 3 = 2 -> col = 2
-            // i % 3 = 0 -> col = 3
-            if (i % 3 == 0)
-            {
-                grid_layout.addWidget(&num_key.at(i), i / 3 - 1, 3);
-            }
-            else
-            {
-                grid_layout.addWidget(&num_key.at(i), i / 3, i % 3);
-            }
-        }
-
         connect(&num_key.at(i), &RichTextButton::clicked,
                 [this, i]()
                 {
@@ -44,7 +29,36 @@ NumpadWidget::NumpadWidget()
                     input.setText(QString("<h1>%1</h1>").arg(input_text));
                 });
     }
-    grid_layout.addWidget(&num_key.at(0), 3, 1);
+    grid_layout.addWidget(&num_key.at(1), 1, 1);
+    grid_layout.addWidget(&num_key.at(2), 1, 3);
+    grid_layout.addWidget(&num_key.at(3), 1, 5);
+    grid_layout.addWidget(&num_key.at(4), 3, 1);
+    grid_layout.addWidget(&num_key.at(5), 3, 3);
+    grid_layout.addWidget(&num_key.at(6), 3, 5);
+    grid_layout.addWidget(&num_key.at(7), 5, 1);
+    grid_layout.addWidget(&num_key.at(8), 5, 3);
+    grid_layout.addWidget(&num_key.at(9), 5, 5);
+    grid_layout.addWidget(&num_key.at(0), 7, 1);
+
+    grid_layout.addWidget(&backspace_key, 7, 3);
+    grid_layout.addWidget(&done_key, 7, 5);
+
+    for (auto &spacer : spacers)
+    {
+        spacer.setText("<h1></h1>");
+    }
+    grid_layout.addWidget(&spacers.at(0), 0, 0);
+    grid_layout.addWidget(&spacers.at(1), 2, 0);
+    grid_layout.addWidget(&spacers.at(2), 4, 0);
+    grid_layout.addWidget(&spacers.at(3), 6, 0);
+
+    grid_layout.setColumnStretch(0, 1);
+    grid_layout.setColumnStretch(1, 1);
+    grid_layout.setColumnStretch(2, 1);
+    grid_layout.setColumnStretch(3, 1);
+    grid_layout.setColumnStretch(4, 1);
+    grid_layout.setColumnStretch(5, 1);
+    grid_layout.setColumnStretch(6, 1);
 
     backspace_key.setPixmap(backspace_pixmap);
     connect(&backspace_key, &RichTextButton::clicked,
@@ -53,7 +67,6 @@ NumpadWidget::NumpadWidget()
                 input_text.chop(1);
                 input.setText(QString("<h1>%1</h1>").arg(input_text));
             });
-    grid_layout.addWidget(&backspace_key, 3, 2);
 
     done_key.setPixmap(done_pixmap);
     connect(&done_key, &RichTextButton::clicked,
@@ -99,10 +112,6 @@ NumpadWidget::NumpadWidget()
                     break;
                 }
             });
-    grid_layout.addWidget(&done_key, 3, 3);
-
-    grid_layout.addWidget(&spacer_1, 0, 0);
-    grid_layout.addWidget(&spacer_2, 0, 4);
 
     layout.addLayout(&grid_layout);
     layout.addStretch(1);

@@ -46,8 +46,7 @@ private:
     QLabel input;
     QString input_text;
     std::array<RichTextButton, 10> num_key;
-    QLabel spacer_1;
-    QLabel spacer_2;
+    std::array<QLabel, 4> spacers;
     RichTextButton done_key;
     QPixmap done_pixmap;
     RichTextButton backspace_key;

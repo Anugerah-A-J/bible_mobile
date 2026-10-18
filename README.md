@@ -67,6 +67,7 @@ weird bug: pressing back key at book widget triggers exit. This only happens whe
 [x] goto verse from word widget not validated so its possible to load nothing
 [x] cache chapter widget html like verse widget is necessary
 [ ] cache word widget html like verse widget?
+[ ] adding go forward button?
 
 Implements current verse bar using anchorat. The problems are:
 

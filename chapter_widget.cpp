@@ -182,8 +182,9 @@ void ChapterWidget::reload(const QStringList &titles, const QString &html,
     hdg.clear();
     hdg_vscrollbar_value.clear();
     hdg_label.hide();
-    book    = book_button.text().remove(QRegularExpression("<[^>]*>"));
-    chapter = chapter_button.text().remove(QRegularExpression("<[^>]*>"));
+    book      = book_button.text().remove(QRegularExpression("<[^>]*>"));
+    chapter   = chapter_button.text().remove(QRegularExpression("<[^>]*>"));
+    max_verse = ;
 }
 
 QStringList ChapterWidget::titles() const
