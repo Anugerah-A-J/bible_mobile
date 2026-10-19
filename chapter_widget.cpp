@@ -19,6 +19,7 @@ ChapterWidget::ChapterWidget()
       scroll_to_pixmap{
           ":/icon/my_location_24dp_CCCCCC_FILL1_wght400_GRAD0_opsz24.svg"}
 {
+    hdg_label.setWordWrap(true);
     for (auto &dummy : dummies)
     {
         dummy.setText("<h1></h1>");
@@ -174,8 +175,8 @@ void ChapterWidget::load(const QString &html, int max_verse)
 void ChapterWidget::reload(const QStringList &titles, const QString &html,
                            int vscrollbar_value)
 {
-    book_button.setText(titles.front());
-    chapter_button.setText(titles.back());
+    book_button.setText(titles.at(0));
+    chapter_button.setText(titles.at(1));
     current_html = html;
     text_browser.setHtml(html);
     text_browser.verticalScrollBar()->setValue(vscrollbar_value);
@@ -184,12 +185,13 @@ void ChapterWidget::reload(const QStringList &titles, const QString &html,
     hdg_label.hide();
     book      = book_button.text().remove(QRegularExpression("<[^>]*>"));
     chapter   = chapter_button.text().remove(QRegularExpression("<[^>]*>"));
-    max_verse = ;
+    max_verse = titles.at(2).toInt();
 }
 
 QStringList ChapterWidget::titles() const
 {
-    return {book_button.text(), chapter_button.text()};
+    return {book_button.text(), chapter_button.text(),
+            QString::number(max_verse)};
 }
 
 QString ChapterWidget::html() const { return current_html; }
