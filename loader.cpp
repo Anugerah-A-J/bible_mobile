@@ -185,7 +185,8 @@ void Loader::load_chapter(const QString &book, int chapter)
         }
         auto word{query.value(3)
                       .toString()
-                      .remove(QRegularExpression("(\\[|\\]|vvv|-|. . .|{|})"))
+                      .remove(QRegularExpression(
+                          "(\\[|\\]|vvv|(?<!\\w)-(?!\\w)|\\. \\. \\.|{|})"))
                       .trimmed()};
         if (!word.isEmpty())
         {

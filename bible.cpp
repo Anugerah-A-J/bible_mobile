@@ -184,7 +184,11 @@ void Bible::keyPressEvent(QKeyEvent *event)
     // }
 }
 
-void Bible::showEvent(QShowEvent *event) { set_contents_margin(); }
+void Bible::showEvent(QShowEvent *event)
+{
+    set_contents_margin();
+    currentWidget()->setFocus();
+}
 
 void Bible::set_contents_margin()
 {
