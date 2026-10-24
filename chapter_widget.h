@@ -40,10 +40,9 @@ signals:
 
 private:
     void keyPressEvent(QKeyEvent *event) override;
-    void fill_trigger_vscrollbar_value();
-    QRectF rect_for_position(QTextDocument *doc, int position) const;
-    void showEvent(QShowEvent *event) override;
-    // void stack();
+    // void fill_trigger_vscrollbar_value();
+    // QRectF rect_for_position(QTextDocument *doc, int position) const;
+    // void showEvent(QShowEvent *event) override;
 
     QVBoxLayout layout;
 
@@ -51,9 +50,9 @@ private:
     RichTextButton book_button;
     RichTextButton chapter_button;
 
-    QLabel hdg_label;
-    std::vector<QString> hdg;
-    std::vector<int> hdg_vscrollbar_value;
+    // QLabel hdg_label;
+    // std::vector<QString> hdg;
+    // std::vector<int> hdg_vscrollbar_values;
 
     QTextBrowser text_browser;
 

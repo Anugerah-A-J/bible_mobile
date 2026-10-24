@@ -69,6 +69,21 @@ weird bug: pressing back key at book widget triggers exit. This only happens whe
 [ ] cache word widget html like verse widget?
 [ ] adding go forward button?
 
+hdg:
+<!--
+<p class=\|acrostic\|>
+<p class=\|ihdg\|>
+<p class=\|list2\|>
+<p class=\|pshdg\|>
+psalms 1:1
+habakkuk 3:19
+<p class=\|suphdg\|>
+<p class=\|tab1stline\|>
+<span class=\|red\|>
+-->
+
+hdg_label flickering because scrollbar value change when hdg_label height change and its not emitted in rangeChanged. Solution: dont response scroll direction change that less than ... seconds
+
 Implements current verse bar using anchorat. The problems are:
 
 1. Trigger skip when scrolling too fast

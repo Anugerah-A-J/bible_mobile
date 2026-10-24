@@ -19,7 +19,7 @@ ChapterWidget::ChapterWidget()
       scroll_to_pixmap{
           ":/icon/my_location_24dp_CCCCCC_FILL1_wght400_GRAD0_opsz24.svg"}
 {
-    hdg_label.setWordWrap(true);
+    // hdg_label.setWordWrap(true);
     for (auto &dummy : dummies)
     {
         dummy.setText("<h1></h1>");
@@ -30,32 +30,34 @@ ChapterWidget::ChapterWidget()
                            QScroller::LeftMouseButtonGesture);
     text_browser.setTextInteractionFlags(Qt::LinksAccessibleByMouse);
     text_browser.setOpenLinks(false);
-    connect(text_browser.verticalScrollBar(), &QAbstractSlider::valueChanged,
-            [this](int value)
-            {
-                if (hdg_vscrollbar_value.empty())
-                {
-                    return;
-                }
-                auto upper{std::upper_bound(hdg_vscrollbar_value.begin(),
-                                            hdg_vscrollbar_value.end(), value)};
-                if (upper != hdg_vscrollbar_value.end())
-                {
-                    auto i{std::distance(hdg_vscrollbar_value.begin(), upper)};
-                    if (i == 0)
-                    {
-                        hdg_label.hide();
-                        return;
-                    }
-                    hdg_label.show();
-                    hdg_label.setText(hdg.at(i - 1));
-                }
-                else
-                {
-                    hdg_label.show();
-                    hdg_label.setText(hdg.back());
-                }
-            });
+    // connect(text_browser.verticalScrollBar(), &QAbstractSlider::valueChanged,
+    //         [this](int value)
+    //         {
+    //             if (hdg_vscrollbar_values.empty())
+    //             {
+    //                 return;
+    //             }
+
+    //             auto upper{std::upper_bound(hdg_vscrollbar_values.begin(),
+    //                                         hdg_vscrollbar_values.end(),
+    //                                         value)};
+    //             if (upper != hdg_vscrollbar_values.end())
+    //             {
+    //                 auto i{std::distance(hdg_vscrollbar_values.begin(),
+    //                 upper)}; if (i == 0)
+    //                 {
+    //                     hdg_label.hide();
+    //                     return;
+    //                 }
+    //                 hdg_label.setText(hdg.at(i - 1));
+    //                 hdg_label.show();
+    //             }
+    //             else
+    //             {
+    //                 hdg_label.setText(hdg.back());
+    //                 hdg_label.show();
+    //             }
+    //         });
     connect(&text_browser, &QTextBrowser::anchorClicked,
             [this](const QUrl &href)
             {
@@ -140,7 +142,7 @@ ChapterWidget::ChapterWidget()
     bottom_hbox_layout.addWidget(&next_button, 1);
 
     layout.addLayout(&top_hbox_layout);
-    layout.addWidget(&hdg_label);
+    // layout.addWidget(&hdg_label);
     layout.addWidget(&text_browser);
     layout.addLayout(&bottom_hbox_layout);
     setLayout(&layout);
@@ -167,9 +169,9 @@ void ChapterWidget::load(const QString &html, int max_verse)
         auto scroll_to_verse_str{QString::number(scroll_to_verse)};
         text_browser.scrollToAnchor(scroll_to_verse_str);
     }
-    hdg.clear();
-    hdg_vscrollbar_value.clear();
-    hdg_label.hide();
+    // hdg.clear();
+    // hdg_vscrollbar_values.clear();
+    // hdg_label.hide();
 }
 
 void ChapterWidget::reload(const QStringList &titles, const QString &html,
@@ -180,9 +182,9 @@ void ChapterWidget::reload(const QStringList &titles, const QString &html,
     current_html = html;
     text_browser.setHtml(html);
     text_browser.verticalScrollBar()->setValue(vscrollbar_value);
-    hdg.clear();
-    hdg_vscrollbar_value.clear();
-    hdg_label.hide();
+    // hdg.clear();
+    // hdg_vscrollbar_values.clear();
+    // hdg_label.hide();
     book      = book_button.text().remove(QRegularExpression("<[^>]*>"));
     chapter   = chapter_button.text().remove(QRegularExpression("<[^>]*>"));
     max_verse = titles.at(2).toInt();
@@ -220,115 +222,116 @@ void ChapterWidget::keyPressEvent(QKeyEvent *event)
     }
 }
 
-void ChapterWidget::fill_trigger_vscrollbar_value()
-{
-    auto doc{text_browser.document()};
-    for (auto block{doc->begin()}; block.isValid(); block = block.next())
-    {
-        auto format{block.charFormat()};
-        if (format.isAnchor() && !format.anchorNames().isEmpty())
-        {
-            auto anchor_name{format.anchorNames().front()};
-            if (!anchor_name.front().isNumber())
-            {
-                anchor_name
-                    .replace(QRegularExpression("subhdg(.*)"),
-                             "<h2 align=\"center\">\\1</h2>")
-                    .replace(QRegularExpression("hdg(.*)"),
-                             "<h1 align=\"center\">\\1</h1>");
-                hdg.emplace_back(anchor_name);
-                auto emplaced{hdg_vscrollbar_value.emplace_back(
-                    rect_for_position(doc, block.position()).top())};
-                // qDebug() << QString("%1 at
-                // %2").arg(anchor_name).arg(emplaced);
-            }
-            continue;
-        }
-        for (auto it{block.begin()}; !it.atEnd(); ++it)
-        {
-            auto fragment{it.fragment()};
-            format = fragment.charFormat();
-            if (format.isAnchor() && !format.anchorNames().isEmpty())
-            {
-                auto anchor_name{format.anchorNames().front()};
-                if (!anchor_name.front().isNumber())
-                {
-                    anchor_name
-                        .replace(QRegularExpression("subhdg(.*)"),
-                                 "<h2 align=\"center\">\\1</h2>")
-                        .replace(QRegularExpression("hdg(.*)"),
-                                 "<h1 align=\"center\">\\1</h1>");
-                    hdg.emplace_back(anchor_name);
-                    auto emplaced{hdg_vscrollbar_value.emplace_back(
-                        rect_for_position(doc, fragment.position()).top())};
-                    // qDebug()
-                    //     << QString("%1 at
-                    //     %2").arg(anchor_name).arg(emplaced);
-                }
-            }
-        }
-    }
-}
+// void ChapterWidget::fill_trigger_vscrollbar_value()
+// {
+//     auto doc{text_browser.document()};
+//     for (auto block{doc->begin()}; block.isValid(); block = block.next())
+//     {
+//         auto format{block.charFormat()};
+//         if (format.isAnchor() && !format.anchorNames().isEmpty())
+//         {
+//             auto anchor_name{format.anchorNames().front()};
+//             if (!anchor_name.front().isNumber())
+//             {
+//                 anchor_name
+//                     .replace(QRegularExpression("subhdg(.*)"),
+//                              "<h2 align=\"center\">\\1</h2>")
+//                     .replace(QRegularExpression("hdg(.*)"),
+//                              "<h1 align=\"center\">\\1</h1>");
+//                 hdg.emplace_back(anchor_name);
+//                 auto emplaced{hdg_vscrollbar_values.emplace_back(
+//                     rect_for_position(doc, block.position()).top())};
+//                 // qDebug() << QString("%1 at
+//                 // %2").arg(anchor_name).arg(emplaced);
+//             }
+//             continue;
+//         }
+//         for (auto it{block.begin()}; !it.atEnd(); ++it)
+//         {
+//             auto fragment{it.fragment()};
+//             format = fragment.charFormat();
+//             if (format.isAnchor() && !format.anchorNames().isEmpty())
+//             {
+//                 auto anchor_name{format.anchorNames().front()};
+//                 if (!anchor_name.front().isNumber())
+//                 {
+//                     anchor_name
+//                         .replace(QRegularExpression("subhdg(.*)"),
+//                                  "<h2 align=\"center\">\\1</h2>")
+//                         .replace(QRegularExpression("hdg(.*)"),
+//                                  "<h1 align=\"center\">\\1</h1>");
+//                     hdg.emplace_back(anchor_name);
+//                     auto emplaced{hdg_vscrollbar_values.emplace_back(
+//                         rect_for_position(doc, fragment.position()).top())};
+//                     // qDebug()
+//                     //     << QString("%1 at
+//                     //     %2").arg(anchor_name).arg(emplaced);
+//                 }
+//             }
+//         }
+//     }
+// }
 
-QRectF ChapterWidget::rect_for_position(QTextDocument *doc, int position) const
-{
-    auto block{doc->findBlock(position)};
-    if (!block.isValid())
-    {
-        // qDebug() << "!block.isValid()";
-        return {};
-    }
-    // qDebug() << "block.isValid()";
+// QRectF ChapterWidget::rect_for_position(QTextDocument *doc, int position)
+// const
+// {
+//     auto block{doc->findBlock(position)};
+//     if (!block.isValid())
+//     {
+//         // qDebug() << "!block.isValid()";
+//         return {};
+//     }
+//     // qDebug() << "block.isValid()";
 
-    auto doc_layout{doc->documentLayout()};
-    auto layout{block.layout()};
-    auto layout_pos{doc_layout->blockBoundingRect(block).topLeft()}; //(0,)
-    auto relative_pos{position - block.position()};
-    // if (preedit_cursor != 0)
-    {
-        auto preedit_pos{layout->preeditAreaPosition()};
-        if (relative_pos == preedit_pos)
-        {
-            // qDebug() << "relative_pos == preedit_pos";
-            // relative_pos += preedit_cursor;
-        }
-        else if (relative_pos > preedit_pos)
-        {
-            // qDebug() << "relative_pos > preedit_pos";
-            relative_pos += layout->preeditAreaText().size();
-        }
-    }
-    auto line{layout->lineForTextPosition(relative_pos)};
+//     auto doc_layout{doc->documentLayout()};
+//     auto layout{block.layout()};
+//     auto layout_pos{doc_layout->blockBoundingRect(block).topLeft()}; //(0,)
+//     auto relative_pos{position - block.position()};
+//     // if (preedit_cursor != 0)
+//     {
+//         auto preedit_pos{layout->preeditAreaPosition()};
+//         if (relative_pos == preedit_pos)
+//         {
+//             // qDebug() << "relative_pos == preedit_pos";
+//             // relative_pos += preedit_cursor;
+//         }
+//         else if (relative_pos > preedit_pos)
+//         {
+//             // qDebug() << "relative_pos > preedit_pos";
+//             relative_pos += layout->preeditAreaText().size();
+//         }
+//     }
+//     auto line{layout->lineForTextPosition(relative_pos)};
 
-    int cursor_width;
-    {
-        auto ok{false};
-        cursor_width = doc_layout->property("cursorWidth").toInt(&ok);
-        if (!ok)
-        {
-            cursor_width = 1;
-        }
-    }
+//     int cursor_width;
+//     {
+//         auto ok{false};
+//         cursor_width = doc_layout->property("cursorWidth").toInt(&ok);
+//         if (!ok)
+//         {
+//             cursor_width = 1;
+//         }
+//     }
 
-    QRectF r;
+//     QRectF r;
 
-    if (line.isValid())
-    {
-        qreal x{line.cursorToX(relative_pos)};
-        qreal w{0};
-        r = QRectF(layout_pos.x() + x, layout_pos.y() + line.y(),
-                   cursor_width + w, line.height());
-    }
-    else
-    {
-        r = QRectF(layout_pos.x(), layout_pos.y(), cursor_width,
-                   10); // #### correct height
-    }
+//     if (line.isValid())
+//     {
+//         qreal x{line.cursorToX(relative_pos)};
+//         qreal w{0};
+//         r = QRectF(layout_pos.x() + x, layout_pos.y() + line.y(),
+//                    cursor_width + w, line.height());
+//     }
+//     else
+//     {
+//         r = QRectF(layout_pos.x(), layout_pos.y(), cursor_width,
+//                    10); // #### correct height
+//     }
 
-    return r;
-}
+//     return r;
+// }
 
-void ChapterWidget::showEvent(QShowEvent *event)
-{
-    fill_trigger_vscrollbar_value();
-}
+// void ChapterWidget::showEvent(QShowEvent *event)
+// {
+//     fill_trigger_vscrollbar_value();
+// }

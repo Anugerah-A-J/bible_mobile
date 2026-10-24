@@ -96,7 +96,7 @@ void Loader::load_chapter(const QString &book, int chapter)
     while (query.next())
     {
         auto hdg{query.value(1).toString().trimmed()};
-        hdg.replace(QRegularExpression("<p class=\\|hdg\\|>(.*)"),
+        hdg.replace(QRegularExpression("<p class=\\|hdg\\|>([^<]*)"),
                     R"(
                     <tr>
                         <td colspan="2">
@@ -106,7 +106,7 @@ void Loader::load_chapter(const QString &book, int chapter)
                         </td>
                     </tr>
                     )")
-            .replace(QRegularExpression("<p class=\\|subhdg\\|>(.*)"),
+            .replace(QRegularExpression("<p class=\\|subhdg\\|>([^<]*)"),
                      R"(
                     <tr>
                         <td colspan="2">
@@ -115,15 +115,59 @@ void Loader::load_chapter(const QString &book, int chapter)
                             </h2>
                         </td>
                     </tr>
-                    )");
-        if (hdg != prev_hdg)
+                    )")
+            .replace(QRegularExpression("<p class=\\|ihdg\\|>([^<]*)"),
+                     R"(
+                    <tr>
+                        <td colspan="2">
+                            <h2 align="center">
+                                <a name="subhdg\1"></a><i>\1</i>
+                            </h2>
+                        </td>
+                    </tr>
+                    )")
+            .replace(QRegularExpression("<p class=\\|acrostic\\|>([^<]*)"),
+                     R"(
+                    <tr>
+                        <td colspan="2">
+                            <h2 align="center">
+                                <a name="subhdg\1"></a>\1
+                            </h2>
+                        </td>
+                    </tr>
+                    )")
+            .remove("<p class=|list2|>")
+            .remove(QRegularExpression("<p class=\\|pshdg\\|>$"))
+            .replace(QRegularExpression("<p class=\\|pshdg\\|>([^<]*)"),
+                     R"(
+                    <tr>
+                        <td colspan="2">
+                            <h2 align="center">
+                                <a name="subhdg\1"></a>\1
+                            </h2>
+                        </td>
+                    </tr>
+                    )")
+            .replace(QRegularExpression("<p class=\\|suphdg\\|>([^<]*)"),
+                     R"(
+                    <tr>
+                        <td colspan="2">
+                            <h2 align="center">
+                                <a name="subhdg\1"></a>\1
+                            </h2>
+                        </td>
+                    </tr>
+                    )")
+            .remove("<p class=|tab1stline|>")
+            .remove("<span class=|red|>");
+        auto verse{query.value(0).toInt()};
+        if (hdg != prev_hdg && hdg != "")
         {
             if (prev_verse != 0)
             {
                 html.append("<tr></tr>");
             }
             html.append(hdg);
-            prev_hdg = hdg;
             auto crossrefs{
                 query.value(2).toString().split(',', Qt::SkipEmptyParts)};
             // qDebug() << crossrefs;
@@ -162,8 +206,20 @@ void Loader::load_chapter(const QString &book, int chapter)
                                 .arg(crossrefs.join(", ")));
             }
             html.append("<tr></tr>");
+            prev_hdg = hdg;
+            if (verse == prev_verse)
+            {
+                if (prev_verse != 0)
+                {
+                    html.append("</td></tr>");
+                }
+                html.append(R"(
+                    <tr>
+                        <td width="0" style="white-space:nowrap"></td>
+                        <td align="justify" style="font-size:x-large">
+                )");
+            }
         }
-        auto verse{query.value(0).toInt()};
         if (verse != prev_verse)
         {
             if (prev_verse != 0)
