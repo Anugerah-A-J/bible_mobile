@@ -68,6 +68,10 @@ Bible::Bible()
             [this](const QString &book, int chapter, int verse)
             {
                 setCurrentWidget(&loading_label);
+                if (ever_show_chapter_widget)
+                {
+                    push_nav_stack(chapter_widget);
+                }
                 chapter_widget.prepare_for_loading(book, chapter, verse);
                 ever_show_chapter_widget = true;
             });
@@ -161,7 +165,12 @@ Bible::Bible()
     connect(&word_widget, &WordWidget::go_to, &loader, &Loader::load_chapter);
     connect(&word_widget, &WordWidget::go_to,
             [this](const QString &book, int chapter, int scroll_to_verse)
-            { emit chapter_widget.go_to(book, chapter, scroll_to_verse); });
+            {
+                setCurrentWidget(&loading_label);
+                push_nav_stack(word_widget);
+                chapter_widget.prepare_for_loading(book, chapter,
+                                                   scroll_to_verse);
+            });
 
     connect(&loader_thread, &QThread::started, &loader, &Loader::load_books);
 
