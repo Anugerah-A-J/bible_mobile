@@ -269,10 +269,6 @@ void Bible::push_nav_stack(NavStackedWidget &nav_stacked_widget)
         htmls.erase(htmls.begin());
         vscrollbar_values.erase(vscrollbar_values.begin());
         nav_stacked_widgets.erase(nav_stacked_widgets.begin());
-        NumpadWidget::set_book(
-            titles.front()
-                .front()); // no problem because moving to numpad_widget only
-                           // possible when in chapter_widget
     }
     titles.emplace_back(nav_stacked_widget.titles());
     htmls.emplace_back(nav_stacked_widget.html());

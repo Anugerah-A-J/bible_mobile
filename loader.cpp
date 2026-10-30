@@ -239,11 +239,13 @@ void Loader::load_chapter(const QString &book, int chapter)
                             .arg(verse));
             prev_verse = verse;
         }
-        auto word{query.value(3)
-                      .toString()
-                      .remove(QRegularExpression(
-                          "(\\[|\\]|vvv|(?<!\\w)-(?!\\w)|\\. \\. \\.|{|})"))
-                      .trimmed()};
+        auto word{
+            query.value(3)
+                .toString()
+                .remove("<span class=|reftext|><a href=|#|><b>1</b></a></span>")
+                .remove(QRegularExpression(
+                    "(\\[|\\]|vvv|(?<!\\w)-(?!\\w)|\\. \\. \\.|{|})"))
+                .trimmed()};
         if (!word.isEmpty())
         {
             html.append(word);

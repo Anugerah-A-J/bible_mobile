@@ -81,6 +81,8 @@ habakkuk 3:19
 <p class=\|tab1stline\|>
 <span class=\|red\|>
 -->
+[“]
+[“]
 
 hdg_label flickering because scrollbar value change when hdg_label height change and its not emitted in rangeChanged. Solution: dont response scroll direction change that less than ... seconds
 
